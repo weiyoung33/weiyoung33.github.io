@@ -37,9 +37,13 @@ h3{font-size:1.1rem;line-height:1.4}
 .typed::after{content:"";display:inline-block;height:.83em;border-right:2px solid var(--accent);margin-left:3px;vertical-align:-.04em;animation:caret 1s step-end infinite}
 @keyframes caret{50%{opacity:0}}
 .hero-copy{font-size:1.11rem;line-height:1.75;max-width:58ch;color:#394a4d;margin-bottom:30px}
-.inline-links{display:flex;gap:25px;flex-wrap:wrap}
+.inline-links{display:flex;gap:25px;flex-wrap:wrap;align-items:center}
 .text-link{font-size:.92rem;font-weight:700;text-decoration:none;border-bottom:1px solid var(--ink);padding-bottom:4px}
 .text-link:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.magnet-field{display:inline-flex;align-items:center;justify-content:center;flex:none}
+.contact-button{display:inline-flex;align-items:center;gap:12px;background:var(--blue);color:#fff;text-decoration:none;font-size:.9rem;font-weight:700;padding:12px 18px;border:1px solid var(--blue);border-radius:8px;min-height:48px;transition:transform .24s cubic-bezier(.16,1,.3,1),background .2s ease;transform:translate3d(0,0,0)}
+.contact-button:hover{background:#315e6c}
+.contact-button:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .hero-note{border-top:1px solid var(--ink);padding-top:18px;font-size:.89rem;color:var(--muted)}
 .hero-note strong{display:block;color:var(--ink);font-size:1rem;font-weight:600;margin-bottom:10px}
 .hero-note p{margin-bottom:21px}
@@ -276,7 +280,7 @@ h3{font-size:1.1rem;line-height:1.4}
 <main>
 <div class="home-view">
 <div class="shell">
-<section class="hero" id="home"><div><h1 aria-label="I build systems that trace failures, test hypotheses, and guide decisions.">I build systems that <span class="typed" id="typed-phrase" aria-hidden="true">trace a failure.</span></h1><p class="hero-copy">I’m Wei Young, a Business Analytics student at NUS working across AI engineering, data science and research. I like making the evidence behind a decision easy to inspect.</p><div class="inline-links"><a class="text-link" href="#rca">See the incident story ↗</a><a class="text-link" href="mailto:weiyoung.27@gmail.com">Get in touch ↗</a></div></div><aside class="hero-note"><strong>Where I’ve worked</strong><p>STMicroelectronics<br>Data Scientist &amp; MLOps Intern</p><p>NUS Yong Loo Lin School of Medicine<br>Research Data Analytics Assistant</p><p class="detail">Singapore · NUS Business Analytics (Honours)<br>Graduating May 2028</p></aside></section>
+<section class="hero" id="home"><div><h1 aria-label="I build systems that trace failures, test hypotheses, and guide decisions.">I build systems that <span class="typed" id="typed-phrase" aria-hidden="true">trace a failure.</span></h1><p class="hero-copy">I’m Wei Young, a Business Analytics student at NUS working across AI engineering, data science and research. I like making the evidence behind a decision easy to inspect.</p><div class="inline-links"><a class="text-link" href="#rca">See the incident story ↗</a><span class="magnet-field" id="contact-field"><a class="contact-button" id="contact-button" href="mailto:weiyoung.27@gmail.com">Get in touch <span aria-hidden="true">↗</span></a></span></div></div><aside class="hero-note"><strong>Where I’ve worked</strong><p>STMicroelectronics<br>Data Scientist &amp; MLOps Intern</p><p>NUS Yong Loo Lin School of Medicine<br>Research Data Analytics Assistant</p><p class="detail">Singapore · NUS Business Analytics (Honours)<br>Graduating May 2028</p></aside></section>
 <section class="work" id="experience"><h2>Work, in practice.</h2><p class="section-intro">Systems for operational decisions; statistics for questions that deserve careful testing.</p>
 <article class="work-row"><div class="work-date">Jun – Dec 2026<br>STMicroelectronics</div><div><h3>Data Scientist &amp; MLOps Intern</h3><p class="work-place">Singapore</p><ul><li>Built an approval-gated RCA copilot that proposes causes, checks live evidence with approved diagnostic tools, and keeps remediation behind engineer review.</li><li>Automated Airflow alert monitoring and ticket creation, reducing manual monitoring by roughly two hours per week.</li><li>Developed a Vue.js, Node.js and MariaDB platform for multi-million-dollar project tracking, with automated monthly KPI snapshots and Spotfire synchronization.</li></ul></div></article>
 <article class="work-row"><div class="work-date">Mar 2026 – Present<br>NUS Medicine</div><div><h3>Research Data Analytics Assistant</h3><p class="work-place">Yong Loo Lin School of Medicine · Singapore</p><ul><li>Studied associations between biomarkers and cognition in patients with heart failure using age- and education-adjusted analyses.</li><li>Built a Python pipeline for 117 partial Spearman correlations and optimized a 1,000-iteration label-permutation test with NumPy.</li><li>Applied Bonferroni correction to account for multiple comparisons.</li></ul></div></article></section>
@@ -503,6 +507,29 @@ h3{font-size:1.1rem;line-height:1.4}
   addEventListener('hashchange', route); route();
 
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const contactField = document.getElementById('contact-field');
+  const contactButton = document.getElementById('contact-button');
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let mouseX = -9999, mouseY = -9999, magnetFrame = 0;
+    function moveMagnet() {
+      magnetFrame = 0;
+      const rect = contactField.getBoundingClientRect();
+      const dx = mouseX - (rect.left + rect.width / 2);
+      const dy = mouseY - (rect.top + rect.height / 2);
+      const distance = Math.hypot(dx, dy);
+      const radius = 180;
+      const pull = !motion.matches && document.body.dataset.view === 'home' && distance < radius
+        ? 22 * (1 - distance / radius) * Math.min(1, distance / 36) : 0;
+      const x = distance ? dx / distance * pull : 0;
+      const y = distance ? dy / distance * pull : 0;
+      contactButton.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+    }
+    function queueMagnet() { if (!magnetFrame) magnetFrame = requestAnimationFrame(moveMagnet); }
+    addEventListener('pointermove', event => { mouseX = event.clientX; mouseY = event.clientY; queueMagnet(); }, {passive:true});
+    addEventListener('blur', () => { mouseX = mouseY = -9999; queueMagnet(); });
+    motion.addEventListener('change', queueMagnet);
+    addEventListener('hashchange', queueMagnet);
+  }
   const typed = document.getElementById('typed-phrase');
   const phrases = ['trace a failure.', 'test a hypothesis.', 'guide a decision.'];
   if (!motion.matches) {
