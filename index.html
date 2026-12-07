@@ -118,9 +118,12 @@ h3{font-size:1.1rem;line-height:1.4}
 .personal-note{border-top:1px solid var(--line);padding:55px 0 100px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px}
 .personal-note h2{font-size:1.65rem;margin:0 0 12px}
 .personal-note .note-intro{font-size:.88rem;color:var(--muted);max-width:27ch}
-.personal-note figure{margin:0}
+.personal-note figure{margin:0;position:relative;min-width:0}
 .personal-note blockquote{font:1.14rem/1.7 Bookman,Georgia,serif;margin:0;max-width:74ch;color:#304448}
 .personal-note figcaption{font-size:.85rem;color:var(--muted);margin-top:20px}
+.quote-word{display:inline-block;transition:transform .18s ease,color .18s ease}
+.quote-word.is-grabbed{transform:translateY(-5px);color:#a15343}
+.quote-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .site-footer{border-top:1px solid var(--line);padding:31px 0 42px;color:var(--muted);font-size:.86rem}
 .site-footer .shell{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .site-footer a{color:var(--ink)}
@@ -133,7 +136,7 @@ h3{font-size:1.1rem;line-height:1.4}
 @media(max-width:980px){.story{grid-template-columns:1fr 1fr}.incident{grid-column:1/-1;position:static}.system-diagram{position:static}}
 @media(max-width:760px){.hero{grid-template-columns:1fr;gap:60px;padding:76px 0 90px}.hero-note{max-width:500px}.work-row{grid-template-columns:1fr;gap:4px}.story{grid-template-columns:1fr}.incident{grid-column:auto}.system-diagram{max-width:440px;width:100%;margin-inline:auto}.closing{grid-template-columns:1fr;gap:42px}.personal-note{grid-template-columns:1fr;gap:16px}}
 @media(max-width:520px){.shell{width:min(100% - 34px,1120px)}.site-header .shell{min-height:64px}.brand{font-size:.9rem}.nav{gap:16px}.nav a{font-size:.78rem;padding:20px 0 17px}.hero{padding:66px 0 82px}h1{font-size:clamp(2.15rem,10vw,3rem)}.hero-copy{font-size:1rem}.rca-section{padding:73px 0 80px}.step{padding-bottom:22px}.skill-list li{grid-template-columns:1fr;gap:2px}.projects-view{padding-top:54px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.typed::after{animation:none;opacity:0}.diagram-edge.active{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.typed::after{animation:none;opacity:0}.diagram-edge.active{stroke-dashoffset:0}.quote-canvas{display:none}}
 
 /* Project case studies preserved from the previous site. */
 
@@ -312,7 +315,7 @@ h3{font-size:1.1rem;line-height:1.4}
 <line class="approval-line" x1="18" y1="455" x2="302" y2="455"/><text class="approval-text" x="175" y="450">approval gate</text>
 <g class="diagram-node" data-node="5"><rect x="92" y="474" width="136" height="66" rx="9"/><g class="diagram-icon"><rect x="106" y="492" width="26" height="23" rx="2"/><path d="M111 500 L115 503 L111 506 M118 508 H126"/></g><text class="diagram-label" x="142" y="509">Executor</text></g>
 </svg></figure></div><p class="rca-boundary">The Verifier cannot remediate. The Executor does not ask an LLM to invent commands. If the system is already healthy or the evidence is inconclusive, the command is skipped or returned for manual review.</p></div></section>
-<div class="shell"><section class="closing" id="skills"><div><h2>Methods and tools.</h2><p>NUS Bachelor of Science in Business Analytics (Honours), Financial Analytics specialisation. Graduating May 2028.</p><a class="text-link" href="#projects">Explore personal projects ↗</a></div><ul class="skill-list"><li><strong>Data &amp; ML</strong><span>Python, Pandas, NumPy, SciPy, scikit-learn, XGBoost, MLflow, R</span></li><li><strong>Systems</strong><span>SQL, Airflow, Linux, REST APIs, Databricks, MySQL, MariaDB</span></li><li><strong>Products &amp; BI</strong><span>Vue.js, Node.js, Django, Tableau, Power BI, Spotfire</span></li></ul></section><section class="personal-note" aria-labelledby="books-title"><div><h2 id="books-title">On the bookshelf.</h2><p class="note-intro">One line from a book I keep coming back to.</p></div><figure><blockquote>“It never occurred to me that our lives, until then so closely interwoven, could unravel and separate over a thing like that. But the fact was, I suppose, there were powerful tides tugging us apart by then, and it only needed something like that to finish the task. If we'd understood that back then-who knows?-maybe we'd have kept a tighter hold of one another.”</blockquote><figcaption>Kazuo Ishiguro, <cite>Never Let Me Go</cite></figcaption></figure></section></div>
+<div class="shell"><section class="closing" id="skills"><div><h2>Methods and tools.</h2><p>NUS Bachelor of Science in Business Analytics (Honours), Financial Analytics specialisation. Graduating May 2028.</p><a class="text-link" href="#projects">Explore personal projects ↗</a></div><ul class="skill-list"><li><strong>Data &amp; ML</strong><span>Python, Pandas, NumPy, SciPy, scikit-learn, XGBoost, MLflow, R</span></li><li><strong>Systems</strong><span>SQL, Airflow, Linux, REST APIs, Databricks, MySQL, MariaDB</span></li><li><strong>Products &amp; BI</strong><span>Vue.js, Node.js, Django, Tableau, Power BI, Spotfire</span></li></ul></section><section class="personal-note" aria-labelledby="books-title"><div><h2 id="books-title">On the bookshelf.</h2><p class="note-intro">One line from a book I keep coming back to.</p></div><figure><blockquote id="book-quote">“It never occurred to me that our lives, until then so closely interwoven, could unravel and separate over a thing like that. But the fact was, I suppose, there were powerful tides tugging us apart by then, and it only needed something like that to finish the task. If we'd understood that back then-who knows?-maybe we'd have kept a tighter hold of one another.”</blockquote><figcaption>Kazuo Ishiguro, <cite>Never Let Me Go</cite></figcaption><canvas class="quote-canvas" id="quote-canvas" aria-hidden="true"></canvas></figure></section></div>
 </div>
 <div class="projects-view" id="projects"><div class="shell"><h1>Personal projects.</h1><p class="intro">Experiments in semiconductor data and race strategy. Each case explains the method alongside what its results can and cannot say.</p>
 <section class="card-box semi-project" id="semiconductor-project" aria-labelledby="semi-title">
@@ -524,6 +527,222 @@ h3{font-size:1.1rem;line-height:1.4}
   document.addEventListener('visibilitychange', () => { if (!document.hidden) updateResearchDuration(); });
 
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const bookNote = document.querySelector('.personal-note');
+  const bookQuote = document.getElementById('book-quote');
+  const quoteFigure = bookQuote.closest('figure');
+  const quoteCanvas = document.getElementById('quote-canvas');
+  if (quoteCanvas && 'IntersectionObserver' in window) {
+    const text = bookQuote.textContent;
+    const words = [];
+    const content = document.createDocumentFragment();
+    text.split(/(\s+)/).forEach(part => {
+      if (!part || /^\s+$/.test(part)) {
+        if (part) content.append(document.createTextNode(part));
+      } else {
+        const word = document.createElement('span');
+        word.className = 'quote-word';
+        word.textContent = part;
+        words.push(word);
+        content.append(word);
+      }
+    });
+    bookQuote.replaceChildren(content);
+
+    const ctx = quoteCanvas.getContext('2d');
+    if (ctx && words.length > 20) {
+      const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+      const mix = (a,b,t) => a+(b-a)*t;
+      const ease = t => t*t*(3-2*t);
+      const cubic = (a,b,c,d,t) => {const u=1-t;return u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d};
+      const rotate = (x,y,a) => ({x:x*Math.cos(a)-y*Math.sin(a),y:x*Math.sin(a)+y*Math.cos(a)});
+      let width=0,height=0,visible=false,raf=0,last=0,finished=false,state=null,placements=[],rows=[];
+      function point(index) {return placements[index]}
+      function measureWords() {
+        const frame=quoteFigure.getBoundingClientRect();
+        rows=[];
+        placements=words.map((word,index)=>{
+          const rect=word.getBoundingClientRect();
+          const p={index,x:rect.left-frame.left+rect.width/2,y:rect.top-frame.top+rect.height/2};
+          let row=rows.find(r=>Math.abs(r.y-p.y)<3);
+          if(!row){row={y:p.y,indices:[]};rows.push(row)}
+          if(word.textContent.replace(/[^\p{L}]/gu,'').length>=3)row.indices.push(index);
+          return p;
+        });
+        rows=rows.filter(row=>row.indices.length);
+      }
+      function footIdeal(side,i) {
+        const b=state.body,p=rotate(side*(31+Math.sin((i+.5)*Math.PI/4)*7),(i-1.5)*17,b.angle);
+        return {x:b.x+p.x-clamp(b.vx*.025,-10,10),y:b.y+p.y-clamp(b.vy*.018,-7,7)};
+      }
+      function updateFeet(dt) {
+        if (!state.feet.length) for (const side of [-1,1]) for (let i=0;i<4;i++)
+          state.feet.push({side,i,...footIdeal(side,i)});
+        for (const foot of state.feet) {
+          const ideal=footIdeal(foot.side,foot.i),follow=Math.min(1,dt*(foot.i%2?5.5:7.5));
+          foot.x=mix(foot.x,ideal.x,follow);foot.y=mix(foot.y,ideal.y,follow);
+          const dx=foot.x-state.body.x,dy=foot.y-state.body.y,reach=Math.hypot(dx,dy);
+          if (reach>57) {foot.x=state.body.x+dx/reach*57;foot.y=state.body.y+dy/reach*57}
+        }
+      }
+      function pathTo(destination,duration,phase='roam') {
+        const a={x:state.body.x,y:state.body.y},dx=destination.x-a.x,dy=destination.y-a.y;
+        const distance=Math.max(1,Math.hypot(dx,dy)),bend=(Math.random()-.5)*90;
+        state.path={a,b:{x:a.x+dx*.28-dy/distance*bend,y:a.y+dy*.28+dx/distance*bend},
+          c:{x:destination.x-dx*.27+dy/distance*bend*.6,y:destination.y-dy*.27-dx/distance*bend*.6},
+          d:destination,duration,elapsed:0};
+        state.anchorTarget=clamp((a.x+destination.x)/2,15,width-15);
+        state.phase=phase;
+      }
+      function patrol() {
+        const top=rows[0].y,bottom=rows[rows.length-1].y;
+        pathTo({x:width*(.24+Math.random()*.52),y:mix(top,bottom,.2+Math.random()*.6)},.65+Math.random()*.45);
+      }
+      function spawnArm() {
+        const busy=new Set(state.jobs.map(job=>job.leg));
+        let leg=state.nextLeg%8;
+        for(let i=0;i<8&&busy.has(leg);i++)leg=(leg+1)%8;
+        if(busy.has(leg))return;
+        const row=rows[state.rowCursor++%rows.length];
+        const options=row.indices.filter(index=>!state.used.has(index));
+        if(!options.length)return;
+        const distance=index=>Math.hypot(point(index).x-state.body.x,point(index).y-state.body.y);
+        const minimum=Math.min(160,Math.max(85,width*.24));
+        const distant=options.filter(index=>distance(index)>=minimum);
+        const index=distant.length?distant[Math.floor(Math.random()*distant.length)]:
+          options.reduce((best,index)=>distance(index)>distance(best)?index:best);
+        if(distance(index)<60)return;
+        state.nextLeg=leg+1;state.used.add(index);
+        state.jobs.push({index,leg,start:state.time,reach:.22+Math.random()*.1,hold:.16,
+          retract:.24+Math.random()*.08,bend:22+Math.random()*36,side:state.feet[leg].side});
+      }
+      function start() {
+        if(finished)return;
+        words.forEach(word=>word.classList.remove('is-grabbed'));
+        measureWords();
+        state={time:0,phase:'roam',anchor:width*.53,anchorTarget:width*.53,
+          body:{x:width*.53,y:mix(rows[0].y,rows[rows.length-1].y,.45),angle:-.3,vx:0,vy:0},
+          feet:[],jobs:[],used:new Set(),rowCursor:0,nextLeg:0,nextSpawn:.25};
+        updateFeet(0);patrol();
+      }
+      function resize() {
+        const rect=quoteFigure.getBoundingClientRect();
+        if (rect.width<1||rect.height<1) return;
+        const w=Math.round(rect.width),h=Math.round(rect.height);
+        if (w===width&&h===height) return;
+        width=w;height=h;
+        const ratio=Math.min(devicePixelRatio||1,2);
+        quoteCanvas.width=Math.round(w*ratio);quoteCanvas.height=Math.round(h*ratio);
+        ctx.setTransform(ratio,0,0,ratio,0,0);
+        if (!finished) start();
+      }
+      function advance(dt) {
+        if(!state||finished)return;
+        state.time+=dt;
+        state.anchor=mix(state.anchor,state.anchorTarget,Math.min(1,dt*7));
+        const b=state.body,p=state.path,oldX=b.x,oldY=b.y;
+        if(state.phase==='roam'||state.phase==='exit') {
+          p.elapsed+=dt;
+          const t=ease(clamp(p.elapsed/p.duration,0,1));
+          b.x=cubic(p.a.x,p.b.x,p.c.x,p.d.x,t);b.y=cubic(p.a.y,p.b.y,p.c.y,p.d.y,t);
+          if(p.elapsed>=p.duration&&state.phase==='roam')patrol();
+        }
+        b.vx=dt?(b.x-oldX)/dt:0;b.vy=dt?(b.y-oldY)/dt:0;
+        if(Math.hypot(b.vx,b.vy)>8){
+          const desired=Math.atan2(b.vy,b.vx)+Math.PI/2;
+          const turn=Math.atan2(Math.sin(desired-b.angle),Math.cos(desired-b.angle));
+          b.angle+=turn*Math.min(1,dt*5);
+        }
+        updateFeet(dt);
+        if(state.phase==='roam'&&state.time<7.5&&state.time>=state.nextSpawn){
+          spawnArm();state.nextSpawn=state.time+.15+Math.random()*.04;
+        }
+        state.jobs=state.jobs.filter(job=>{
+          const age=state.time-job.start;
+          words[job.index].classList.toggle('is-grabbed',age>=job.reach&&age<job.reach+job.hold);
+          return age<job.reach+job.hold+job.retract;
+        });
+        if(state.phase==='roam'&&state.time>=7.5){state.phase='drain'}
+        if(state.phase==='drain'&&!state.jobs.length)pathTo({x:width*.47,y:-65},.65,'exit');
+        if(state.phase==='exit'&&state.path.elapsed>=state.path.duration){
+          finished=true;words.forEach(word=>word.classList.remove('is-grabbed'));ctx.clearRect(0,0,width,height);
+        }
+      }
+      function drawLine(points,colour,alpha=1,thickness=1) {
+        ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);
+        for(let i=1;i<points.length;i++)ctx.lineTo(points[i].x,points[i].y);
+        ctx.strokeStyle=colour;ctx.globalAlpha=alpha;ctx.lineWidth=thickness;ctx.stroke();ctx.globalAlpha=1;
+      }
+      function drawSpider() {
+        const b=state.body;
+        ctx.beginPath();ctx.moveTo(state.anchor,0);
+        ctx.quadraticCurveTo(mix(state.anchor,b.x,.55),b.y*.5,b.x,b.y-18);
+        ctx.strokeStyle='#69877e';ctx.globalAlpha=.52;ctx.lineWidth=.8;ctx.stroke();ctx.globalAlpha=1;
+        for (let leg=0;leg<state.feet.length;leg++) {
+          const foot=state.feet[leg],job=state.jobs.find(j=>j.leg===leg);
+          const root=rotate(foot.side*9,(foot.i-1.5)*5,b.angle),from={x:b.x+root.x,y:b.y+root.y};
+          if (job && state.time>=job.start) {
+            const age=state.time-job.start,end=job.reach+job.hold+job.retract;
+            if (age<=end) {
+              const target=point(job.index),extending=age<job.reach,holding=age>=job.reach&&age<job.reach+job.hold;
+              const phase=extending?clamp(age/job.reach,0,1):holding?1:1-clamp((age-job.reach-job.hold)/job.retract,0,1);
+              const extension=ease(phase),retracting=!extending&&!holding;
+              const dx=target.x-b.x,dy=target.y-b.y,d=Math.max(1,Math.hypot(dx,dy)),ux=dx/d,uy=dy/d;
+              const rest={x:b.x+ux*29,y:b.y+uy*29};
+              const curl=Math.sin(phase*Math.PI)*job.bend*job.side*(retracting?-1.3:1);
+              const tip={x:mix(rest.x,target.x,extension)-uy*curl,y:mix(rest.y,target.y,extension)+ux*curl};
+              const fold=job.side*(18+(1-extension)*35+(retracting?-20:15)*Math.sin(phase*Math.PI));
+              const elbow={x:mix(from.x,tip.x,.38)-uy*fold,y:mix(from.y,tip.y,.38)+ux*fold};
+              const wrist={x:mix(from.x,tip.x,.76)+uy*fold*.35,y:mix(from.y,tip.y,.76)-ux*fold*.35};
+              ctx.beginPath();ctx.moveTo(from.x,from.y);
+              ctx.bezierCurveTo(elbow.x,elbow.y,wrist.x,wrist.y,tip.x,tip.y);
+              ctx.strokeStyle=holding?'#a15343':'#426d60';ctx.globalAlpha=.92;ctx.lineWidth=1.7;ctx.stroke();ctx.globalAlpha=1;
+              const claw=holding?2:5;
+              drawLine([{x:tip.x-ux*5-uy*claw,y:tip.y-uy*5+ux*claw},tip,
+                {x:tip.x-ux*5+uy*claw,y:tip.y-uy*5-ux*claw}],'#a15343',.95,1);
+              if (holding) {ctx.beginPath();ctx.arc(target.x,target.y,4,0,Math.PI*2);
+                ctx.fillStyle='#a15343';ctx.globalAlpha=.24;ctx.fill();ctx.globalAlpha=1}
+              continue;
+            }
+          }
+          const to={x:foot.x,y:foot.y},dx=to.x-from.x,dy=to.y-from.y,d=Math.max(1,Math.hypot(dx,dy));
+          const bend=Math.sqrt(Math.max(12,26*26-d*d/4))*foot.side;
+          const knee={x:(from.x+to.x)/2-dy/d*bend,y:(from.y+to.y)/2+dx/d*bend};
+          const ankle={x:mix(knee.x,to.x,.78),y:mix(knee.y,to.y,.78)-2};
+          drawLine([from,knee,ankle,to],'#30514c',.82,2.7);
+          drawLine([from,knee,ankle,to],'#73988b',.85,.9);
+        }
+        ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.angle);
+        ctx.beginPath();ctx.ellipse(0,2,12,18,0,0,Math.PI*2);
+        ctx.fillStyle='#27433e';ctx.fill();ctx.strokeStyle='#73988b';ctx.lineWidth=1;ctx.stroke();
+        for(let i=-1;i<=1;i++){ctx.beginPath();ctx.ellipse(i*3,2,4+Math.abs(i)*2,15,0,0,Math.PI*2);
+          ctx.strokeStyle='#5d8176';ctx.globalAlpha=.6;ctx.stroke();ctx.globalAlpha=1}
+        ctx.fillStyle='#3a6259';ctx.beginPath();ctx.ellipse(0,-17,8,7,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#a15343';ctx.beginPath();ctx.arc(0,2,3.5+Math.sin(state.time*9)*.5,0,Math.PI*2);ctx.fill();
+        for(const x of [-2.5,2.5]){ctx.fillStyle='#d5c2a7';ctx.beginPath();ctx.arc(x,-19,1.2,0,Math.PI*2);ctx.fill()}
+        ctx.restore();
+      }
+      function canRun() {return visible&&!document.hidden&&!motion.matches&&document.body.dataset.view==='home'&&width>0&&!finished}
+      function frame(now) {
+        raf=0;if(!canRun())return;
+        const dt=last?Math.min((now-last)/1000,.05):0;last=now;
+        advance(dt);ctx.clearRect(0,0,width,height);
+        if(!finished){drawSpider();raf=requestAnimationFrame(frame)}
+      }
+      function syncQuote() {
+        cancelAnimationFrame(raf);raf=0;last=0;
+        if(motion.matches){words.forEach(word=>word.classList.remove('is-grabbed'));ctx.clearRect(0,0,width,height)}
+        else if(canRun())raf=requestAnimationFrame(frame);
+      }
+      new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;syncQuote()},{threshold:.08}).observe(bookNote);
+      if('ResizeObserver' in window)new ResizeObserver(resize).observe(quoteFigure);
+      else addEventListener('resize',resize);
+      document.addEventListener('visibilitychange',syncQuote);
+      addEventListener('hashchange',syncQuote);
+      motion.addEventListener('change',syncQuote);
+      resize();
+      if(document.fonts)document.fonts.ready.then(()=>{if(!finished&&width>0)start()});
+    }
+  }
   const contactField = document.getElementById('contact-field');
   const contactButton = document.getElementById('contact-button');
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
