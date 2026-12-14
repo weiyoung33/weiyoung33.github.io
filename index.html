@@ -460,14 +460,130 @@ h3{font-size:1.1rem;line-height:1.4}
 #ll-dialog.is-expanded{max-height:75dvh}
 #ll-dialog.is-expanded .ll-description{margin-bottom:18px}
 </style>
+<style id="evidence-console-design">
+.case-console{margin-top:44px;border:1px solid #60726d;border-radius:12px;background:#192528;overflow:hidden;scroll-margin-top:100px;color:#eff4ef}
+.console-head{display:flex;justify-content:space-between;gap:24px;padding:26px 28px;border-bottom:1px solid #435650}.console-head h3{font:1.8rem Bookman,Georgia,serif;margin:0 0 8px}.console-head p:last-child{margin:0;font-size:.87rem;color:#baccc5}.console-kicker{font:.65rem/1.6 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em;color:#a1b9af;margin-bottom:8px}.console-demo{font-size:.68rem;color:#baccc5;align-self:start;border:1px solid #52675f;border-radius:4px;padding:6px 9px;white-space:nowrap}
+.console-stages{display:grid;grid-template-columns:repeat(6,1fr);background:#22312f;border-bottom:1px solid #435650}.console-stages button{background:none;color:#c5d3cd;border:0;border-right:1px solid #435650;padding:14px 10px;min-height:54px;font-size:.75rem;cursor:pointer}.console-stages button span{display:block;font:.6rem ui-monospace,monospace;color:#9bb2a7;margin-bottom:5px}.console-stages button[aria-pressed=true]{color:#182a24;background:#c4d8c6}.console-stages button[aria-pressed=true] span{color:#38564a}.console-stages button:hover{box-shadow:inset 0 -3px #bf985e}
+.console-body{display:grid;grid-template-columns:1fr 1.15fr;gap:32px;padding:28px}.console-decision h3{font:1.3rem Bookman,Georgia,serif;margin:0 0 14px}.console-decision>p:not(.console-kicker){font-size:.88rem;line-height:1.75;color:#d5dfd8;min-height:7em}.console-meta{margin:22px 0 0}.console-meta>div{border-top:1px solid #435650;padding:12px 0}.console-meta dt{font-size:.65rem;text-transform:uppercase;letter-spacing:.07em;color:#9db5aa;margin-bottom:5px}.console-meta dd{margin:0;font-size:.8rem;line-height:1.6;color:#e0e8e0}
+.console-record{min-width:0;background:#14201f;border:1px solid #435650;border-radius:7px;overflow:hidden}.console-record-head{display:flex;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid #435650;font:.68rem ui-monospace,monospace;color:#c2d6c9}.console-record-head span:last-child{color:#e0bf87;text-align:right}#console-fields{padding:0 16px;margin:0;min-height:190px}#console-fields>div{display:grid;grid-template-columns:minmax(90px,.65fr) minmax(0,1fr);gap:16px;padding:11px 0;border-bottom:1px solid #334840;font-size:.77rem;line-height:1.5}#console-fields dt{color:#9bb8a8;overflow-wrap:anywhere}#console-fields dd{color:#e3eae1;margin:0;overflow-wrap:anywhere;white-space:pre-wrap}#console-raw{padding:13px 16px}#console-raw summary{cursor:pointer;font-size:.75rem;color:#c8d7cc;min-height:28px}#console-raw pre{margin:12px 0 0;max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:transparent;border:0;padding:0;color:#c2d8c7;font:12px/1.65 ui-monospace,monospace}
+.console-footer{display:flex;flex-wrap:wrap;align-items:center;gap:20px;padding:14px 28px;border-top:1px solid #435650}.console-footer label{display:flex;align-items:center;gap:12px;font-size:.75rem}.console-footer input{width:130px;accent-color:#c4d8c6}.console-footer button{background:none;color:#e3eae1;border:1px solid #71877b;border-radius:5px;padding:9px 13px;min-height:44px;cursor:pointer}.console-footer small{color:#9db5aa;font-size:.7rem}.case-console button:focus-visible,.case-console input:focus-visible{outline:2px solid #e0bf87;outline-offset:-4px}
+@media(max-width:650px){.console-head{display:block;padding:20px}.console-demo{display:inline-block;margin-top:12px}.console-stages{grid-template-columns:repeat(3,1fr)}.console-stages button{border-bottom:1px solid #435650}.console-body{grid-template-columns:1fr;padding:20px;gap:18px}.console-decision>p:not(.console-kicker){min-height:0}.console-footer{padding:14px 20px;gap:10px 18px}}
+</style><style id="work-summary-design">
+.summary-view{display:none;min-height:75vh}
+body[data-view=summary] .summary-view{display:block}
+body[data-view=summary] .home-view,body[data-view=summary] .projects-view{display:none}
+.work-summary-link{display:inline-flex;align-items:center;gap:22px;min-height:46px;padding:10px 16px;background:var(--ink);color:var(--paper);border:1px solid var(--ink);border-radius:5px;font-size:.85rem;font-weight:600;text-decoration:none}
+.work-summary-link:hover{background:var(--blue);border-color:var(--blue)}
+.work-summary-link:focus-visible,.work-brief a:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+.work-brief{padding-block:32px 64px}
+.brief-header{padding:0 0 30px}
+.brief-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--muted);font-size:.78rem;text-decoration:none;margin-bottom:25px}
+.brief-back:hover{color:var(--ink)}
+.brief-header .eyebrow{margin-bottom:14px}
+.brief-header h1{font-size:clamp(2.25rem,4.5vw,3.6rem);line-height:1.12;max-width:none;min-height:0;margin:0 0 18px}
+.brief-lead{max-width:66ch;font-size:1.06rem;line-height:1.7;color:var(--ink);margin-bottom:18px}
+.brief-profile{font-size:.76rem;line-height:1.7;color:var(--muted);margin:0}
+.brief-work-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;margin-top:8px}
+.brief-role{--brief-accent:#426c98;min-width:0;background:var(--panel);border:2px solid var(--brief-accent);border-left-width:7px;border-radius:10px;overflow:hidden}
+.brief-research{--brief-accent:#4c7c58}
+[data-theme=night] .brief-role{--brief-accent:#a5c8dc}
+[data-theme=night] .brief-research{--brief-accent:#abd0b2}
+.brief-role-head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding:27px 30px 25px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--brief-accent) 10%,var(--panel))}
+.brief-org{display:flex;align-items:center;gap:9px;font-size:.73rem;font-weight:700;line-height:1.6;letter-spacing:.02em;margin:0 0 8px;color:var(--brief-accent)}
+.brief-org::before{content:'';display:inline-block;width:4px;height:14px;border-radius:1px;background:var(--brief-accent);flex:none}
+.brief-role-head h2{font-size:1.65rem;line-height:1.3;margin:0;letter-spacing:-.02em}
+.brief-period{display:grid;gap:5px;flex:none;text-align:right;font:.71rem/1.6 ui-monospace,Consolas,monospace;color:var(--muted);padding-top:2px}
+.brief-period span:first-child{color:var(--ink)}
+.brief-featured{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;padding:29px 30px}
+.brief-index{font:.65rem/1.5 ui-monospace,Consolas,monospace;color:var(--brief-accent);letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px}
+.brief-role h3{font-size:1.03rem;line-height:1.5;margin-bottom:11px;max-width:38ch}
+.brief-featured-intro h3{font:1.6rem/1.3 Bookman,Georgia,serif;letter-spacing:-.02em;max-width:27ch}
+.brief-featured-intro>p:last-child,.brief-contribution>p:not(.brief-index):not(.brief-result),.brief-research-part>p:not(.brief-index):not(.brief-result){font-size:.85rem;line-height:1.8;color:var(--muted);margin-bottom:0;max-width:62ch}
+.brief-facts{margin:0}
+.brief-facts>div+div{margin-top:19px}
+.brief-facts dt{font-size:.71rem;font-weight:700;margin-bottom:5px;color:var(--ink)}
+.brief-facts dd{font-size:.82rem;line-height:1.8;color:var(--muted);margin:0}
+.brief-supporting{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--line);margin:0 30px}
+.brief-contribution{padding:24px 24px 25px 0;min-width:0}
+.brief-contribution+.brief-contribution{border-left:1px solid var(--line);padding-left:26px;padding-right:0}
+.brief-result{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 13px;margin:18px 0 0}
+.brief-result strong{font:1.6rem/1.2 Bookman,Georgia,serif;color:var(--brief-accent)}
+.brief-result span{font-size:.72rem;line-height:1.6;color:var(--muted)}
+.brief-research-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);padding:28px 30px 30px;gap:26px}
+.brief-research-part{min-width:0}
+.brief-research-part+.brief-research-part{padding-left:26px;border-left:1px solid var(--line)}
+.brief-role-footer{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 30px;border-top:1px solid var(--line)}
+.brief-tools{min-width:0}
+.brief-tools>p{font-size:.64rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 7px}
+.brief-tools ul{display:flex;flex-wrap:wrap;gap:4px 15px;list-style:none;padding:0;margin:0;color:var(--muted)}
+.brief-tools li{font-size:.71rem;line-height:1.8}
+.brief-detail-link{display:inline-flex;flex:none;align-items:center;justify-content:space-between;gap:16px;min-height:44px;max-width:100%;padding:10px 13px;border:1px solid var(--line);border-radius:5px;font-size:.76rem;line-height:1.5;font-weight:600;text-decoration:none;color:var(--ink);transition:border-color .15s,color .15s}
+.brief-detail-link:hover{border-color:var(--brief-accent);color:var(--brief-accent)}
+@media(max-width:850px){.brief-role-head{display:block}.brief-period{display:flex;flex-wrap:wrap;gap:5px 18px;text-align:left;margin-top:13px}.brief-research-body{grid-template-columns:1fr;gap:20px}.brief-research-part+.brief-research-part{padding:20px 0 0;border-left:0;border-top:1px solid var(--line)}.brief-role-footer{align-items:flex-start;flex-direction:column;gap:15px}}
+@media(max-width:620px){.work-brief{padding-top:16px}.brief-back{margin-bottom:18px}.brief-header{padding-bottom:24px}.brief-lead{font-size:.96rem}.brief-work-grid{gap:22px}.brief-role-head{padding:21px 20px}.brief-role-head h2{font-size:1.45rem}.brief-featured{grid-template-columns:1fr;gap:22px;padding:23px 20px}.brief-featured-intro h3{font-size:1.4rem}.brief-supporting{grid-template-columns:1fr;margin-inline:20px}.brief-contribution,.brief-contribution+.brief-contribution{padding:23px 0;border-left:0}.brief-contribution+.brief-contribution{border-top:1px solid var(--line)}.brief-research-body{padding:23px 20px}.brief-role-footer{padding:18px 20px}.brief-org{font-size:.69rem}.brief-tools li{font-size:.7rem}}
+@media(prefers-reduced-motion:reduce){.brief-detail-link{transition:none}}
+</style>
 </head>
 <body data-view="home">
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header"><div class="shell"><a class="brand" href="#home">Neo Wei Young</a><div class="header-actions"><nav class="nav" aria-label="Primary navigation"><a href="#home" data-tab="home" aria-current="page">Home</a><a href="#projects" data-tab="projects">Personal projects</a></nav><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Enable night reading theme" aria-pressed="false"><svg viewBox="0 0 24 28" fill="none" aria-hidden="true"><path class="lamp-glow" d="M4 14L1 25H23L20 14" fill="#e9bb78" opacity=".22"/><path d="M7 3H17L21 14H3L7 3Z M12 14V24 M6 25H18 M18 15V19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="theme-label">Reading light</span></button></div></div></header>
 <main id="main-content" tabindex="-1">
+<div class="summary-view" id="work-summary" role="region" aria-labelledby="work-summary-title">
+<div class="shell work-brief">
+  <header class="brief-header">
+    <a class="brief-back" href="#home"><span aria-hidden="true">←</span> Back to home</a>
+    <p class="eyebrow">Selected work / Neo Wei Young</p>
+    <h1 id="work-summary-title" tabindex="-1">Work at a glance.</h1>
+    <p class="brief-lead">I build AI tools for operational teams and use statistics to investigate research questions. Here is what I have contributed so far.</p>
+    <p class="brief-profile">Year 3 Business Analytics · National University of Singapore · Graduating May 2028</p>
+  </header>
+
+  <div class="brief-work-grid">
+    <article class="brief-role brief-intern" aria-labelledby="brief-stm-title">
+      <header class="brief-role-head">
+        <div><p class="brief-org">STMicroelectronics</p><h2 id="brief-stm-title">MLOps Intern</h2></div>
+        <div class="brief-period"><span>Jun – Dec 2026</span><span>6 months · Singapore</span></div>
+      </header>
+      <div class="brief-featured">
+        <div class="brief-featured-intro"><p class="brief-index">01 / AI engineering</p><h3>An incident-response copilot with human approval.</h3><p>Built an agentic workflow that proposes root causes, checks live evidence, and keeps remediation behind engineer review.</p></div>
+        <dl class="brief-facts"><div><dt>My contribution</dt><dd>Connected incident orchestration, ReAct-based diagnostics over SQL, SSH and HTTP, evidence-backed RCA records, and registered remediation actions.</dd></div><div><dt>Design decision</dt><dd>The Proposer suggests a cause; the Verifier checks it independently. The Executor uses registered actions after approval, with an audit trail.</dd></div></dl>
+      </div>
+      <div class="brief-supporting">
+        <section class="brief-contribution" aria-labelledby="brief-automation-title">
+          <p class="brief-index">02 / Workflow automation</p><h3 id="brief-automation-title">Less manual alert monitoring.</h3><p>Automated Airflow alert monitoring and ticket creation.</p>
+          <p class="brief-result"><strong>~2 hours / week</strong><span>less manual monitoring</span></p>
+        </section>
+        <section class="brief-contribution" aria-labelledby="brief-platform-title">
+          <p class="brief-index">03 / Full-stack development</p><h3 id="brief-platform-title">A platform for project tracking.</h3><p>Developed a platform supporting a multi-million-dollar project portfolio, with automated monthly KPI snapshots and Spotfire synchronization.</p>
+        </section>
+      </div>
+      <footer class="brief-role-footer">
+        <div class="brief-tools"><p>Methods &amp; tools</p><ul aria-label="Internship methods and technologies"><li>ReAct</li><li>SQL · SSH · HTTP</li><li>Airflow</li><li>Vue.js · Node.js · MariaDB</li></ul></div>
+        <a class="brief-detail-link" href="#rca">Explore the RCA system <span aria-hidden="true">↗</span></a>
+      </footer>
+    </article>
+
+    <article class="brief-role brief-research" aria-labelledby="brief-research-title">
+      <header class="brief-role-head">
+        <div><p class="brief-org">NUS Yong Loo Lin School of Medicine</p><h2 id="brief-research-title">Research Data Analytics Assistant</h2></div>
+        <div class="brief-period"><span>Mar 2026 – Present</span><span>Singapore</span></div>
+      </header>
+      <div class="brief-research-body">
+        <section class="brief-research-part" aria-labelledby="brief-question-title"><p class="brief-index">01 / Research question</p><h3 id="brief-question-title">How are biomarkers associated with cognition?</h3><p>Studied biomarker–cognition associations in patients with heart failure, accounting for age and education.</p></section>
+        <section class="brief-research-part" aria-labelledby="brief-analysis-title"><p class="brief-index">02 / My analysis</p><h3 id="brief-analysis-title">A Python analysis pipeline.</h3><p>Built partial Spearman correlation analyses and optimized a 1,000-iteration label-permutation test with NumPy.</p><p class="brief-result"><strong>117</strong><span>associations tested · analysis scope</span></p></section>
+        <section class="brief-research-part" aria-labelledby="brief-controls-title"><p class="brief-index">03 / Statistical controls</p><h3 id="brief-controls-title">Account for confounders and multiple tests.</h3><p>Adjusted for age and education, and applied Bonferroni correction to account for multiple comparisons.</p></section>
+      </div>
+      <footer class="brief-role-footer">
+        <div class="brief-tools"><p>Methods &amp; tools</p><ul aria-label="Research methods and technologies"><li>Python · NumPy</li><li>Partial Spearman correlation</li><li>Permutation testing</li><li>Bonferroni correction</li></ul></div>
+        <a class="brief-detail-link" href="#research-lab">Explore the research methods <span aria-hidden="true">↗</span></a>
+      </footer>
+    </article>
+  </div>
+</div>
+</div>
 <div class="home-view">
 <div class="shell">
-<section class="hero" id="home"><div><h1 aria-label="I build systems that trace failures, test hypotheses, and guide decisions.">I build systems that <span class="typed" id="typed-phrase" aria-hidden="true">trace failures.</span></h1><p class="hero-copy">I’m Wei Young, a Year 3 Business Analytics student at NUS. I work across AI engineering, data science and research, and I enjoy tracing a messy problem until the evidence makes sense. Away from the screen, you’ll usually find me reading fantasy or science fiction.</p><div class="inline-links"><a class="text-link" href="#rca">See the incident story ↗</a><span class="magnet-field" id="contact-field"><a class="contact-button" id="contact-button" href="mailto:weiyoung.27@gmail.com">Get in touch <span aria-hidden="true">↗</span></a></span></div></div><aside class="hero-note"><strong>Where I’ve worked</strong><p>STMicroelectronics<br>MLOps Intern</p><p>NUS Yong Loo Lin School of Medicine<br>Research Data Analytics Assistant</p><p class="detail">Singapore · NUS Business Analytics (Honours), Year 3<br>Graduating May 2028<br><a class="text-link" href="#learning-lines" style="display:inline-block;margin-top:14px;font-size:.8rem">Explore my modules ↗</a></p></aside></section>
+<section class="hero" id="home"><div><h1 aria-label="I build systems that trace failures, test hypotheses, and guide decisions.">I build systems that <span class="typed" id="typed-phrase" aria-hidden="true">trace failures.</span></h1><p class="hero-copy">I’m Wei Young, a Year 3 Business Analytics student at NUS. I work across AI engineering, data science and research, and I enjoy tracing a messy problem until the evidence makes sense. Away from the screen, you’ll usually find me reading fantasy or science fiction.</p><div class="inline-links"><a class="work-summary-link" href="#work-summary">Work at a glance <span aria-hidden="true">↗</span></a><a class="text-link" href="#rca">See the incident story ↗</a><span class="magnet-field" id="contact-field"><a class="contact-button" id="contact-button" href="mailto:weiyoung.27@gmail.com">Get in touch <span aria-hidden="true">↗</span></a></span></div></div><aside class="hero-note"><strong>Where I’ve worked</strong><p>STMicroelectronics<br>MLOps Intern</p><p>NUS Yong Loo Lin School of Medicine<br>Research Data Analytics Assistant</p><p class="detail">Singapore · NUS Business Analytics (Honours), Year 3<br>Graduating May 2028<br><a class="text-link" href="#learning-lines" style="display:inline-block;margin-top:14px;font-size:.8rem">Explore my modules ↗</a></p></aside></section>
 <section class="work" id="experience"><h2>Work, in practice.</h2><p class="section-intro">Systems for operational decisions; statistics for questions that deserve careful testing.</p>
 <article class="work-row" id="stm-experience"><div class="work-date">Jun – Dec 2026<span class="duration">6 months</span>STMicroelectronics</div><div><h3>MLOps Intern</h3><p class="work-place">Singapore</p><ul><li>Built an approval-gated RCA copilot that proposes causes, checks live evidence with approved diagnostic tools, and keeps remediation behind engineer review.</li><li>Automated Airflow alert monitoring and ticket creation, reducing manual monitoring by roughly two hours per week.</li><li>Developed a Vue.js, Node.js and MariaDB platform for multi-million-dollar project tracking, with automated monthly KPI snapshots and Spotfire synchronization.</li></ul></div></article>
 <article class="work-row" id="research-experience"><div class="work-date">Mar 2026 – Present<span class="duration" id="research-duration">Since Mar 2026</span>NUS Medicine</div><div><h3>Research Data Analytics Assistant</h3><p class="work-place">Yong Loo Lin School of Medicine · Singapore</p><ul><li>Studied associations between biomarkers and cognition in patients with heart failure using age- and education-adjusted analyses.</li><li>Built a Python pipeline for 117 partial Spearman correlations and optimized a 1,000-iteration label-permutation test with NumPy.</li><li>Applied Bonferroni correction to account for multiple comparisons.</li></ul></div></article></section>
@@ -494,9 +610,13 @@ h3{font-size:1.1rem;line-height:1.4}
 <g class="diagram-node" data-node="4"><rect x="92" y="372" width="136" height="66" rx="9"/><g class="diagram-icon"><circle cx="116" cy="393" r="5"/><path d="M107 412 Q116 402 125 412 M126 398 L130 402 L137 394"/></g><text class="diagram-label" x="143" y="401"><tspan x="143">Engineer</tspan><tspan x="143" dy="16">review</tspan></text></g>
 <line class="approval-line" x1="18" y1="455" x2="302" y2="455"/><text class="approval-text" x="175" y="450">approval gate</text>
 <g class="diagram-node" data-node="5"><rect x="92" y="474" width="136" height="66" rx="9"/><g class="diagram-icon"><rect x="106" y="492" width="26" height="23" rx="2"/><path d="M111 500 L115 503 L111 506 M118 508 H126"/></g><text class="diagram-label" x="142" y="509">Executor</text></g>
-</svg></figure></div><div class="evidence-panel" id="rca-evidence"><div><p class="evidence-caption">Inside this stage · fictional evidence</p><h3 id="evidence-title">01 / Alert</h3><p id="evidence-explanation">A failed probe is a symptom. The cause still needs to be tested.</p><p class="lab-caption">Click a stage above to pause here and read. Play resumes the story.</p></div><pre id="evidence-code" tabindex="0" aria-label="Illustrative evidence at the selected stage"></pre></div><p class="rca-boundary">The Verifier cannot remediate. The Executor does not ask an LLM to invent commands. If the system is already healthy or the evidence is inconclusive, the command is skipped or returned for manual review.</p></div></section>
+</svg></figure></div><section class="case-console" id="rca-evidence" aria-labelledby="console-title">
+<header class="console-head"><div><p class="console-kicker">Illustrative incident / DEMO-042</p><h3 id="console-title">Follow the evidence.</h3><p>Inspect what each stage knows, and what it is allowed to do.</p></div><span class="console-demo">Fictional records · no live execution</span></header>
+<nav class="console-stages" aria-label="Inspect an incident stage"><button type="button" data-evidence-stage="0" aria-pressed="false"><span>01</span>Alert</button><button type="button" data-evidence-stage="1" aria-pressed="false"><span>02</span>Orchestrator</button><button type="button" data-evidence-stage="2" aria-pressed="false"><span>03</span>Proposer</button><button type="button" data-evidence-stage="3" aria-pressed="false"><span>04</span>Verifier</button><button type="button" data-evidence-stage="4" aria-pressed="false"><span>05</span>Review</button><button type="button" data-evidence-stage="5" aria-pressed="false"><span>06</span>Executor</button></nav>
+<div class="console-body"><div class="console-decision"><p class="console-kicker" id="console-time"></p><h3 id="evidence-title">01 / Alert</h3><p id="evidence-explanation"></p><dl class="console-meta"><div><dt>Evidence source</dt><dd id="console-source"></dd></div><div><dt>Decision boundary</dt><dd id="console-gate"></dd></div></dl></div><div class="console-record"><div class="console-record-head"><span>Stage record</span><span id="console-state"></span></div><dl id="console-fields"></dl><details id="console-raw"><summary>Inspect raw JSON</summary><pre id="evidence-code" tabindex="0" aria-label="Illustrative evidence at the selected stage"></pre></details></div></div>
+<footer class="console-footer"><label for="console-scrub">Inspect stage <input id="console-scrub" type="range" min="0" max="5" step="1" value="0"></label><button id="console-play" type="button">Pause story</button><small>Selecting evidence pauses the story.</small></footer></section><p class="rca-boundary">The Verifier cannot remediate. The Executor does not ask an LLM to invent commands. If the system is already healthy or the evidence is inconclusive, the command is skipped or returned for manual review.</p></div></section>
 <div class="shell">
-<section class="research-lab" id="research-lab" aria-labelledby="research-title"><div class="research-header"><div><p class="eyebrow">Research / a method you can inspect</p><h2 id="research-title">Could this pattern<br>happen by chance?</h2></div><div><p>In my research role, I tested biomarker–cognition associations while adjusting for age and education. Permutation testing asks what a relationship might look like if the pairings were broken.</p><p class="lab-caption"><strong>Synthetic teaching example.</strong> These 36 invented pairs are not patient data or research findings. This simplified demo uses ordinary Spearman correlation, without covariate adjustment.</p></div></div><noscript><p>The interactive demonstration needs JavaScript. The statistical explanation below remains available.</p></noscript><div class="research-grid"><figure class="research-plot"><figcaption id="scatter-caption">01 / Keep the values. Shuffle the pairings.</figcaption><svg id="research-scatter" viewBox="0 0 420 250" role="img" aria-label="Synthetic biomarker and cognition ranks; shuffling changes the pairings"></svg><div class="lab-controls"><button class="small-button" type="button" id="shuffle-labels">Shuffle labels</button><button class="small-button" type="button" id="reset-labels">Original pairings</button></div><p class="lab-caption" id="shuffle-description" aria-live="polite">Original synthetic pairings.</p></figure><figure class="research-plot"><figcaption>02 / Repeat 1,000 times. Compare the result.</figcaption><svg id="research-null" viewBox="0 0 420 250" role="img" aria-label="Null distribution of Spearman correlations from 1,000 label permutations"></svg><p class="lab-caption">Bars: shuffled correlations. Dashed line: original correlation. Both tails count when calculating the two-sided p-value.</p><label class="correction-control"><input id="bonferroni" type="checkbox">Account for 117 comparisons (Bonferroni)</label></figure></div><div class="research-readout" aria-live="polite"><div><strong id="observed-rho">—</strong><span>original Spearman ρ</span></div><div><strong id="permutation-p">—</strong><span>empirical two-sided p</span></div><div><strong id="test-threshold">0.05</strong><span>comparison threshold α</span></div></div><p class="research-explainer" id="research-conclusion"></p><details class="research-explainer"><summary>The statistical detail</summary><p>Spearman correlation measures how ranks move together. This demo independently shuffles the cognition ranks 1,000 times with a fixed random seed. Its empirical p-value is (number of shuffled |ρ| ≥ original |ρ| + 1) / 1,001. Bonferroni uses α = 0.05 / 117 ≈ 0.000427. With only 1,000 random permutations, the smallest possible empirical p is about 0.001, so this demo cannot reach that corrected threshold. This illustrates a resolution limit, not a conclusion about my research dataset.</p><p>My research pipeline used partial Spearman correlations with age and education adjustment. A valid permutation scheme for an adjusted analysis must also respect its nuisance-variable and exchangeability assumptions; this simplified shuffle is not a reproduction of that pipeline.</p></details></section>
+<section class="research-lab" id="research-lab" aria-labelledby="research-title"><div class="research-header" id="research-overview"><div><p class="eyebrow">Research / a method you can inspect</p><h2 id="research-title">Could this pattern<br>happen by chance?</h2></div><div><p>In my research role, I tested biomarker–cognition associations while adjusting for age and education. Permutation testing asks what a relationship might look like if the pairings were broken.</p><p class="lab-caption"><strong>Synthetic teaching example.</strong> These 36 invented pairs are not patient data or research findings. This simplified demo uses ordinary Spearman correlation, without covariate adjustment.</p></div></div><noscript><p>The interactive demonstration needs JavaScript. The statistical explanation below remains available.</p></noscript><div class="research-grid" id="research-demo"><figure class="research-plot"><figcaption id="scatter-caption">01 / Keep the values. Shuffle the pairings.</figcaption><svg id="research-scatter" viewBox="0 0 420 250" role="img" aria-label="Synthetic biomarker and cognition ranks; shuffling changes the pairings"></svg><div class="lab-controls"><button class="small-button" type="button" id="shuffle-labels">Shuffle labels</button><button class="small-button" type="button" id="reset-labels">Original pairings</button></div><p class="lab-caption" id="shuffle-description" aria-live="polite">Original synthetic pairings.</p></figure><figure class="research-plot"><figcaption>02 / Repeat 1,000 times. Compare the result.</figcaption><svg id="research-null" viewBox="0 0 420 250" role="img" aria-label="Null distribution of Spearman correlations from 1,000 label permutations"></svg><p class="lab-caption">Bars: shuffled correlations. Dashed line: original correlation. Both tails count when calculating the two-sided p-value.</p><label class="correction-control"><input id="bonferroni" type="checkbox">Account for 117 comparisons (Bonferroni)</label></figure></div><div class="research-readout" aria-live="polite"><div><strong id="observed-rho">—</strong><span>original Spearman ρ</span></div><div><strong id="permutation-p">—</strong><span>empirical two-sided p</span></div><div><strong id="test-threshold">0.05</strong><span>comparison threshold α</span></div></div><p class="research-explainer" id="research-conclusion"></p><details class="research-explainer"><summary>The statistical detail</summary><p>Spearman correlation measures how ranks move together. This demo independently shuffles the cognition ranks 1,000 times with a fixed random seed. Its empirical p-value is (number of shuffled |ρ| ≥ original |ρ| + 1) / 1,001. Bonferroni uses α = 0.05 / 117 ≈ 0.000427. With only 1,000 random permutations, the smallest possible empirical p is about 0.001, so this demo cannot reach that corrected threshold. This illustrates a resolution limit, not a conclusion about my research dataset.</p><p>My research pipeline used partial Spearman correlations with age and education adjustment. A valid permutation scheme for an adjusted analysis must also respect its nuisance-variable and exchangeability assumptions; this simplified shuffle is not a reproduction of that pipeline.</p></details></section>
 
 <section class="learning-lines" id="learning-lines" aria-labelledby="learning-title">
   <div class="ll-heading"><div><p class="eyebrow">NUS / the ideas behind the work</p><h2 id="learning-title">Learning map.</h2></div><div><p>From statistical models to software, with a few stops in science fiction and philosophy. Explore the modules that make up my NUS journey.</p><span class="ll-meta">27 modules &amp; enrichment courses · 5 subject routes</span></div></div>
@@ -732,11 +852,13 @@ h3{font-size:1.1rem;line-height:1.4}
   function route() {
     const target = document.getElementById(location.hash.slice(1));
     const projects = location.hash === '#projects' || Boolean(target?.closest('.projects-view'));
-    document.body.dataset.view = projects ? 'projects' : 'home';
+    const summary = Boolean(target?.closest('.summary-view'));
+    document.body.dataset.view = projects ? 'projects' : summary ? 'summary' : 'home';
+    document.title = summary ? 'Work at a glance — Neo Wei Young' : 'Neo Wei Young — Data Science & AI Engineering';
     tabs.forEach(tab => {if(tab.dataset.tab === (projects ? 'projects' : 'home'))tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current')});
     const study = target?.closest('.project-case');
     if (study) study.open = true;
-    if (location.hash === '#projects' || !location.hash || location.hash === '#home') scrollTo(0, 0);
+    if (location.hash === '#projects' || !location.hash || location.hash === '#home' || location.hash === '#work-summary') scrollTo(0, 0);
     else if(target) requestAnimationFrame(() => { target.scrollIntoView(); });
   }
   document.querySelectorAll('.project-case').forEach(study => study.open = false);
@@ -1000,7 +1122,7 @@ h3{font-size:1.1rem;line-height:1.4}
   if (!motion.matches) {
     let phrase = 0, count = phrases[0].length, deleting = true, typingTimer;
     function type() {
-      if (document.hidden || document.body.dataset.view === 'projects') { typingTimer = setTimeout(type, 500); return; }
+      if (document.hidden || document.body.dataset.view !== 'home') { typingTimer = setTimeout(type, 500); return; }
       typed.textContent = phrases[phrase].slice(0, count);
       if (deleting) {
         if (count > 0) count--; else { deleting = false; phrase = (phrase + 1) % phrases.length; }
@@ -1071,6 +1193,15 @@ h3{font-size:1.1rem;line-height:1.4}
     document.getElementById('evidence-title').textContent=`0${n+1} / ${titles[n]}`;
     document.getElementById('evidence-explanation').textContent=frames[n][1];
     document.getElementById('evidence-code').textContent=JSON.stringify(frames[n][3],null,2);
+    document.querySelectorAll('[data-evidence-stage]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.evidenceStage)===n)));
+    document.getElementById('console-scrub').value=String(n);
+    document.getElementById('console-time').textContent=frames[n][2].split(' · ')[0]+' / DEMO-042';
+    document.getElementById('console-state').textContent=frames[n][0];
+    document.getElementById('console-source').textContent=n===5&&scenario!=='stopped'?'Workflow disposition and verification record':['Monitoring probe','Workflow incident record','Similar historical incident','Current SSH, service and HTTP checks','Engineer review record','Registered action and postchecks'][n];
+    document.getElementById('console-gate').textContent=n<3?'Diagnosis only. A proposal does not authorise a change.':n===3?'Verification is read-only. Evidence must support the proposed cause.':scenario==='stopped'?(n===4?'Explicit engineer approval for one registered action.':'Recheck target and approval, execute the registered action, then verify health.'):scenario==='recovered'?'No remediation: the current checks already pass.':'No execution: evidence is incomplete and approval is absent.';
+    const fields=document.getElementById('console-fields');fields.replaceChildren();
+    Object.entries(frames[n][3]).forEach(([key,value])=>{const row=document.createElement('div'),term=document.createElement('dt'),definition=document.createElement('dd');term.textContent=key.replaceAll('_',' ');definition.textContent=typeof value==='object'?JSON.stringify(value,null,2):String(value);row.append(term,definition);fields.append(row)});
+
     log.replaceChildren(...frames.slice(0,n+1).map(frame=>{const span=document.createElement('span');span.textContent=frame[2];return span}));
     log.scrollTop=log.scrollHeight;
     incident.dataset.state=n===5 ? (scenario==='inconclusive'?'review':'resolved') : 'alert';
@@ -1080,18 +1211,24 @@ h3{font-size:1.1rem;line-height:1.4}
   function stop(){if(timer)clearTimeout(timer);timer=null}
   function schedule(){
     stop();
-    if(!visible||paused||document.hidden||motion.matches||document.body.dataset.view==='projects')return;
+    if(!visible||paused||document.hidden||motion.matches||document.body.dataset.view!=='home')return;
     timer=setTimeout(()=>{render(current===5?0:current+1);schedule()},current===5?5500:3200);
   }
-  function setPaused(value){paused=value;pause.textContent=value?'Play':'Pause';pause.setAttribute('aria-label',value?'Play incident animation':'Pause incident animation');schedule()}
+  function setPaused(value){paused=value;document.getElementById('console-play').textContent=value?'Play story':'Pause story';pause.textContent=value?'Play':'Pause';pause.setAttribute('aria-label',value?'Play incident animation':'Pause incident animation');schedule()}
   steps.forEach((step,i)=>step.querySelector('button').addEventListener('click',()=>{setPaused(true);render(i)}));
+  document.querySelectorAll('[data-evidence-stage]').forEach(button=>button.addEventListener('click',()=>{setPaused(true);render(Number(button.dataset.evidenceStage))}));
+  document.getElementById('console-scrub').addEventListener('input',event=>{setPaused(true);render(Number(event.target.value))});
+  document.getElementById('console-play').addEventListener('click',()=>setPaused(!paused));
+  document.getElementById('console-raw').addEventListener('toggle',event=>{if(event.target.open)setPaused(true)});
+  document.getElementById('rca-evidence').addEventListener('focusin',event=>{if(event.target.id!=='console-play')setPaused(true)});
+
   selector.addEventListener('change',()=>{setPaused(true);render(3)});
   document.getElementById('evidence-code').addEventListener('focus',()=>setPaused(true));
   pause.addEventListener('click',()=>setPaused(!paused));
   replay.addEventListener('click',()=>{render(0);setPaused(false)});
   document.addEventListener('visibilitychange',schedule);
   addEventListener('hashchange',schedule);addEventListener('resize',position);
-  function motionChanged(){pause.hidden=motion.matches;replay.hidden=motion.matches;if(motion.matches)render(5);schedule()}
+  function motionChanged(){document.getElementById('console-play').hidden=motion.matches;pause.hidden=motion.matches;replay.hidden=motion.matches;if(motion.matches)render(5);schedule()}
   motion.addEventListener('change',motionChanged);
   render(motion.matches?5:0);motionChanged();
   if('IntersectionObserver' in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;schedule()},{threshold:.08}).observe(scene);
@@ -1309,7 +1446,7 @@ h3{font-size:1.1rem;line-height:1.4}
     tripDone=done;
     function tick(now) {
       if(thisTrip!==tripToken) return;
-      if(document.hidden||document.body.dataset.view==='projects'){cancelTrip();return;}
+      if(document.hidden||document.body.dataset.view!=='home'){cancelTrip();return;}
       if(started===undefined) started=now;
       const t=Math.min(1,(now-started)/duration);
       const eased=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
@@ -1441,7 +1578,7 @@ h3{font-size:1.1rem;line-height:1.4}
   }));
   root.querySelector('#ll-replay').addEventListener('click', () => runTrain(selected));
   document.addEventListener('visibilitychange', () => { if(document.hidden) cancelTrip(); });
-  addEventListener('hashchange', () => { if(document.body.dataset.view==='projects') { if (dialog.open) dialog.close(); cancelTrip(); } });
+  addEventListener('hashchange', () => { if(document.body.dataset.view!=='home') { if (dialog.open) dialog.close(); cancelTrip(); } });
   renderCourse(selected);
   syncViewport();
   setDisclosures();
