@@ -563,6 +563,14 @@ body[data-view=summary] .home-view,body[data-view=summary] .projects-view{displa
 .research-reporting{display:block;margin-top:4px}
 .research-reporting-name{font-weight:600}
 </style>
+<style id="work-summary-transition">
+html.work-transitioning{scroll-behavior:auto!important}
+.work-transition-cover{position:fixed;inset:0;z-index:70;background:var(--paper);pointer-events:none}
+.work-summary-link{transform-origin:center}
+.work-summary-link>span{display:inline-block}
+.work-transition-cover.is-pixel-building{background:transparent}
+.work-transition-cover canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+</style>
 </head>
 <body data-view="home">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -888,7 +896,265 @@ body[data-view=summary] .home-view,body[data-view=summary] .projects-view{displa
 <script>
 (() => {
   const tabs = [...document.querySelectorAll('[data-tab]')];
+  const workMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let workTransition = null, workHomeScroll = 0;
+  function cancelWorkTransition() {
+    const state = workTransition;
+    if (!state) return;
+    state.cancelled = true;
+    if (state.pixelFrame) cancelAnimationFrame(state.pixelFrame);
+    state.finishPixels?.();
+    state.animations.forEach(animation => animation.cancel());
+    state.cover?.remove();
+    document.documentElement.classList.remove('work-transitioning');
+    workTransition = null;
+  }
+  function workButtonClip(button) {
+    const box = button.getBoundingClientRect();
+    const top = Math.max(0, Math.min(innerHeight, box.top));
+    const left = Math.max(0, Math.min(innerWidth, box.left));
+    const right = Math.max(0, innerWidth - Math.max(left, Math.min(innerWidth, box.right)));
+    const bottom = Math.max(0, innerHeight - Math.max(top, Math.min(innerHeight, box.bottom)));
+    return `inset(${top}px ${right}px ${bottom}px ${left}px round 6px)`;
+  }
+  function buildWorkPixels(state) {
+    return new Promise(resolve => {
+      const width = innerWidth, height = innerHeight;
+      // Coarse fragments subdivide into fine cells; only the mask is animated.
+      // The underlying typography stays sharp and the page remains interactive.
+      const size = Math.max(6, Math.ceil(Math.sqrt(width * height / 32000)));
+      const columns = Math.ceil(width / size), rows = Math.ceil(height / size);
+      const tile = size * 4;
+      const ratio = Math.min(devicePixelRatio || 1, 1.5);
+      const paper = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() || '#f5f1e7';
+      const blue = getComputedStyle(document.querySelector('.brief-intern')).getPropertyValue('--brief-accent').trim() || '#426c98';
+      const green = getComputedStyle(document.querySelector('.brief-research')).getPropertyValue('--brief-accent').trim() || '#4c7c58';
+      const bounds = selector => {
+        const element = document.querySelector(selector);
+        if (!element) return null;
+        const rect = element.getBoundingClientRect();
+        return {left:rect.left,top:rect.top,right:rect.right,bottom:rect.bottom};
+      };
+      const research = bounds('.brief-research');
+      const frames = [
+        {rect:bounds('.brief-intern'),colour:blue},
+        {rect:research,colour:green},
+        {rect:bounds('.brief-workflow'),colour:blue}
+      ].filter(frame => frame.rect && frame.rect.top < height && frame.rect.bottom > 0);
+      const colourAt = (x,y) => research && x>=research.left && x<=research.right && y>=research.top && y<=research.bottom ? green : blue;
+      const mask = document.createElement('canvas'), sparks = document.createElement('canvas');
+      const ink = mask.getContext('2d'), fx = sparks.getContext('2d');
+      if (!ink || !fx) { resolve(); return; }
+      [mask,sparks].forEach(canvas => {
+        canvas.width = Math.ceil(width * ratio);
+        canvas.height = Math.ceil(height * ratio);
+        canvas.setAttribute('aria-hidden','true');
+      });
+      ink.setTransform(ratio,0,0,ratio,0,0);
+      fx.setTransform(ratio,0,0,ratio,0,0);
+      ink.fillStyle = paper;
+      ink.fillRect(0,0,width,height);
+      ink.strokeStyle = blue;
+      ink.globalAlpha = .08;
+      ink.beginPath();
+      for (let x=0;x<width;x+=tile) { ink.moveTo(x+.5,0);ink.lineTo(x+.5,height); }
+      for (let y=0;y<height;y+=tile) { ink.moveTo(0,y+.5);ink.lineTo(width,y+.5); }
+      ink.stroke();
+      ink.globalAlpha = 1;
+      // Clear in physical pixels so fractional display scaling leaves no seams.
+      ink.setTransform(1,0,0,1,0,0);
+      state.cover.classList.add('is-pixel-building');
+      state.cover.append(mask,sparks);
+      let seed = 2028;
+      const random = () => { seed = (Math.imul(seed,1664525)+1013904223)>>>0; return seed/4294967296; };
+      const pixels = [], fragments = [];
+      for (let row=0;row<rows;row+=4) for (let column=0;column<columns;column+=4) {
+        const x=column*size, y=row*size;
+        const w=Math.min(tile,width-x), h=Math.min(tile,height-y);
+        const centreX=x+w/2, centreY=y+h/2;
+        const noise=random();
+        const order=(y/height)*.66+(x/width)*.19+noise*.15;
+        const start=80+order*1430;
+        const colour=colourAt(centreX,centreY);
+        fragments.push({x,y,w,h,start,colour,dx:(centreX<width/2?-1:1)*(30+random()*55),dy:-35-random()*55});
+        for (let dy=0;dy<4 && row+dy<rows;dy++) for (let dx=0;dx<4 && column+dx<columns;dx++) {
+          const px=x+dx*size, py=y+dy*size;
+          const local=dy/3*.48+dx/3*.27+random()*.25;
+          pixels.push({x:px,y:py,w:Math.min(size,width-px),h:Math.min(size,height-py),start:start+220+local*160,duration:160+random()*95,colour,
+            dx:(centreX-px-size/2)*1.45,dy:(centreY-py-size/2)*1.45-size*(1+random())});
+        }
+      }
+      pixels.sort((a,b)=>a.start-b.start);
+      fragments.sort((a,b)=>a.start-b.start);
+      let next=0, nextFragment=0, active=[], activeFragments=[], started=null;
+      const easeOut = t => 1-Math.pow(1-t,3);
+      function traceFrame(frame,progress) {
+        const box=frame.rect, left=box.left+1, top=box.top+1;
+        const right=box.right-1, bottom=box.bottom-1;
+        const corners=[[left,top],[right,top],[right,bottom],[left,bottom],[left,top]];
+        let length=2*(Math.max(0,right-left)+Math.max(0,bottom-top))*progress;
+        fx.beginPath(); fx.moveTo(left,top);
+        for (let index=1;index<corners.length && length>0;index++) {
+          const [ax,ay]=corners[index-1], [bx,by]=corners[index];
+          const segment=Math.hypot(bx-ax,by-ay), amount=Math.min(1,length/Math.max(1,segment));
+          fx.lineTo(ax+(bx-ax)*amount,ay+(by-ay)*amount);
+          length-=segment;
+        }
+        fx.strokeStyle=frame.colour; fx.lineWidth=1;
+        fx.stroke();
+      }
+      state.finishPixels = resolve;
+      function draw(now) {
+        if (state.cancelled) return;
+        if (started === null) started = now;
+        const elapsed = now - started;
+        fx.clearRect(0,0,width,height);
+        // Trace the real card positions briefly before their contents resolve.
+        if (elapsed<900) {
+          fx.globalAlpha=.32*Math.min(1,elapsed/110)*Math.max(0,1-Math.max(0,elapsed-420)/480);
+          for (const frame of frames) traceFrame(frame,Math.min(1,elapsed/420));
+        }
+        while (nextFragment<fragments.length && fragments[nextFragment].start<=elapsed) activeFragments.push(fragments[nextFragment++]);
+        let retained=0;
+        for (const fragment of activeFragments) {
+          const t=(elapsed-fragment.start)/220;
+          if (t>=1) continue;
+          const ease=easeOut(t), scale=.38+.62*ease;
+          const x=fragment.x+fragment.dx*(1-ease)+fragment.w*(1-scale)/2;
+          const y=fragment.y+fragment.dy*(1-ease)+fragment.h*(1-scale)/2;
+          fx.fillStyle=fragment.colour;
+          // A short, dim trail makes the direction of assembly visible.
+          fx.globalAlpha=.055*Math.sin(t*Math.PI);
+          fx.fillRect(x+fragment.dx*.16,y+fragment.dy*.16,fragment.w*scale,fragment.h*scale);
+          fx.globalAlpha=.19*Math.sin(t*Math.PI);
+          fx.fillRect(x,y,fragment.w*scale,fragment.h*scale);
+          activeFragments[retained++]=fragment;
+        }
+        activeFragments.length=retained;
+        while (next<pixels.length && pixels[next].start<=elapsed) active.push(pixels[next++]);
+        retained=0;
+        for (const pixel of active) {
+          const t = Math.min(1,(elapsed-pixel.start)/pixel.duration);
+          if (t>=1) {
+            const x=Math.round(pixel.x*ratio), y=Math.round(pixel.y*ratio);
+            const right=pixel.x+pixel.w>=width ? mask.width : Math.round((pixel.x+pixel.w)*ratio);
+            const bottom=pixel.y+pixel.h>=height ? mask.height : Math.round((pixel.y+pixel.h)*ratio);
+            ink.clearRect(x,y,right-x,bottom-y);
+          } else {
+            const ease=easeOut(t), scale=.55+.45*ease;
+            fx.fillStyle = pixel.colour;
+            // The smaller cells fan out from the parent fragment, then lock in.
+            fx.globalAlpha=.5*Math.sin(t*Math.PI);
+            fx.fillRect(pixel.x+pixel.dx*(1-ease)+pixel.w*(1-scale)/2,pixel.y+pixel.dy*(1-ease)+pixel.h*(1-scale)/2,pixel.w*scale,pixel.h*scale);
+            active[retained++]=pixel;
+          }
+        }
+        active.length=retained;
+        fx.globalAlpha = 1;
+        if (next<pixels.length || active.length || nextFragment<fragments.length || activeFragments.length) {
+          state.pixelFrame = requestAnimationFrame(draw);
+        } else {
+          ink.clearRect(0,0,mask.width,mask.height);
+          fx.clearRect(0,0,width,height);
+          state.pixelFrame = 0;
+          state.finishPixels = null;
+          resolve();
+        }
+      }
+      state.pixelFrame = requestAnimationFrame(draw);
+    });
+  }
+  async function animateWorkNavigation(trigger, opening) {
+    const state = {hash:location.hash, cancelled:false, committed:false, animations:[], cover:null, pixelFrame:0, finishPixels:null};
+    workTransition = state;
+    const destination = opening ? '#work-summary' : '#home';
+    const source = document.querySelector(opening ? '.home-view' : '.summary-view');
+    const play = (element, frames, timing) => {
+      const animation = element.animate(frames, {easing:'cubic-bezier(.22,.7,.2,1)',fill:'both',...timing});
+      state.animations.push(animation);
+      return animation.finished.catch(() => {});
+    };
+    try {
+      document.documentElement.classList.add('work-transitioning');
+      if (opening) workHomeScroll = scrollY;
+      if (workMotion.matches) {
+        await play(source, [{opacity:1},{opacity:0}], {duration:80});
+      } else {
+        const cover = document.createElement('div');
+        cover.className = 'work-transition-cover';
+        cover.setAttribute('aria-hidden','true');
+        state.cover = cover;
+        if (opening) {
+          await Promise.all([
+            play(trigger, [{transform:'scale(1)'},{transform:'scale(.97)'}], {duration:70}),
+            play(trigger.querySelector('span'), [{transform:'translate(0,0)'},{transform:'translate(3px,-3px)'}], {duration:70})
+          ]);
+          if (state.cancelled) return;
+          const origin = workButtonClip(trigger);
+          cover.style.clipPath = origin;
+          document.body.append(cover);
+          await Promise.all([
+            play(source, [{opacity:1},{opacity:0}], {duration:180}),
+            play(cover, [{clipPath:origin},{clipPath:'inset(0px 0px 0px 0px round 0px)'}], {duration:250})
+          ]);
+        } else {
+          document.body.append(cover);
+          await Promise.all([
+            play(source, [{opacity:1},{opacity:0}], {duration:100}),
+            play(cover, [{opacity:0},{opacity:1}], {duration:100})
+          ]);
+        }
+      }
+      if (state.cancelled) return;
+      state.hash = destination;
+      await new Promise(resolve => {
+        addEventListener('hashchange', resolve, {once:true});
+        state.committed = true;
+        location.hash = destination;
+      });
+      if (state.cancelled) return;
+      const homeButton = document.querySelector('.work-summary-link');
+      if (!opening) {
+        scrollTo(0,workHomeScroll);
+        const box = homeButton.getBoundingClientRect();
+        if (box.top < 0 || box.bottom > innerHeight) homeButton.scrollIntoView({block:'center',behavior:'instant'});
+      }
+      (opening ? document.getElementById('work-summary-title') : homeButton).focus({preventScroll:true});
+      if (workMotion.matches) {
+        await play(document.querySelector(opening ? '.summary-view' : '.home-view'), [{opacity:0},{opacity:1}], {duration:80});
+      } else if (opening) {
+        await buildWorkPixels(state);
+      } else {
+        await Promise.all([
+          play(state.cover, [{clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1},{clipPath:workButtonClip(homeButton),opacity:0}], {duration:250}),
+          play(document.querySelector('.home-view'), [{opacity:0},{opacity:1}], {duration:200})
+        ]);
+      }
+    } catch {
+      if (!state.cancelled && !state.committed) location.hash = destination;
+    } finally {
+      if (workTransition === state) cancelWorkTransition();
+    }
+  }
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest('a[href]');
+    if (!link) return;
+    const opening = link.matches('.work-summary-link') && document.body.dataset.view === 'home';
+    const closing = link.matches('.brief-back') && document.body.dataset.view === 'summary';
+    if (!opening && !closing) { cancelWorkTransition(); return; }
+    if (typeof link.animate !== 'function') return;
+    event.preventDefault();
+    if (!workTransition) void animateWorkNavigation(link, opening);
+  });
+  addEventListener('resize', cancelWorkTransition);
+  workMotion.addEventListener('change', cancelWorkTransition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cancelWorkTransition(); });
+  document.addEventListener('keydown', event => { if (['Escape','ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(event.key)) cancelWorkTransition(); });
+  document.addEventListener('wheel', cancelWorkTransition, {passive:true});
+  document.addEventListener('touchmove', cancelWorkTransition, {passive:true});
   function route() {
+    if (workTransition && location.hash !== workTransition.hash) cancelWorkTransition();
     const target = document.getElementById(location.hash.slice(1));
     const projects = location.hash === '#projects' || Boolean(target?.closest('.projects-view'));
     const summary = Boolean(target?.closest('.summary-view'));
