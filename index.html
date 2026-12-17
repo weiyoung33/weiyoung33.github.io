@@ -70,7 +70,6 @@ h3{font-size:1.1rem;line-height:1.4}
 .incident-status::before{content:"";width:9px;height:9px;border-radius:50%;background:#d9654c;box-shadow:0 0 0 4px #d9654c22;flex:none}
 .incident[data-state=resolved] .incident-status::before{background:#8fd5b4;box-shadow:0 0 0 4px #8fd5b422}
 .incident-detail{color:#cbd4d2;min-height:105px;max-width:42ch}
-.event-log{margin-top:30px;border-top:1px solid #667774;padding-top:14px;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;color:#adc2bd;height:170px;overflow:hidden}
 .event-log span{display:block;margin-bottom:4px}
 .story-controls{display:flex;gap:18px;margin-top:20px}
 .story-controls button{border:0;border-bottom:1px solid #a3b7b1;background:none;color:#dce8e2;padding:3px 0;cursor:pointer;font-size:.82rem}
@@ -420,7 +419,7 @@ h3{font-size:1.1rem;line-height:1.4}
 
 
 </style>
-<noscript><style>body[data-view=home] .projects-view{display:block}.theme-toggle,.rca-picker,.evidence-panel{display:none}</style></noscript>
+<noscript><style>body[data-view=home] .projects-view{display:block}.theme-toggle,.rca-picker,.evidence-panel,.rca-evidence-open{display:none}</style></noscript>
 <style id="learning-map-entrance">
 #learning-lines .ll-map{background-color:var(--atlas)}
 #learning-lines.ll-entrance-pending .ll-track-set,
@@ -517,6 +516,37 @@ h3{font-size:1.1rem;line-height:1.4}
 }
 @media(prefers-reduced-motion:reduce){#learning-lines .ll-layout,#learning-lines .ll-inspector{transition:none}}
 </style>
+<style id="learning-map-responsive">
+#learning-lines .ll-map-fit .ll-map-stop{width:calc(36px / var(--ll-fit-scale,1));height:calc(36px / var(--ll-fit-scale,1));min-height:calc(36px / var(--ll-fit-scale,1))}
+#learning-lines .ll-map-fit .ll-map-dot{width:calc(14px / var(--ll-fit-scale,1));height:calc(14px / var(--ll-fit-scale,1));border-width:calc(2.5px / var(--ll-fit-scale,1))}
+#learning-lines .ll-map-fit .is-featured .ll-map-dot,#learning-lines .ll-map-fit .ll-interchange{width:calc(18px / var(--ll-fit-scale,1));height:calc(18px / var(--ll-fit-scale,1))}
+#learning-lines .ll-map-fit .is-featured .ll-map-dot::before{width:calc(5px / var(--ll-fit-scale,1));height:calc(5px / var(--ll-fit-scale,1))}
+#learning-lines .ll-map-stop.is-featured .ll-interchange{outline-width:calc(1.5px / var(--ll-fit-scale,1));outline-offset:calc(3px / var(--ll-fit-scale,1))}
+#learning-lines .ll-map-fit .ll-map-label{top:calc(30px / var(--ll-fit-scale,1));width:calc(124px / var(--ll-fit-scale,1));padding:0}
+#learning-lines .ll-map-fit [data-label=above] .ll-map-label{top:auto;bottom:calc(30px / var(--ll-fit-scale,1))}
+#learning-lines .ll-map-fit [data-label=left] .ll-map-label{top:50%;right:calc(30px / var(--ll-fit-scale,1))}
+#learning-lines .ll-map-fit .ll-map-code{font-size:calc(11.5px / var(--ll-fit-scale,1))}
+#learning-lines .ll-map-fit .ll-map-name{font-size:calc(11px / var(--ll-fit-scale,1));margin-top:calc(3px / var(--ll-fit-scale,1))}
+#learning-lines .ll-map-fit.is-compact-map .ll-map-dot{width:calc(11px / var(--ll-fit-scale,1));height:calc(11px / var(--ll-fit-scale,1));border-width:calc(2px / var(--ll-fit-scale,1))}
+#learning-lines .ll-map-fit.is-compact-map .is-featured .ll-map-dot,#learning-lines .ll-map-fit.is-compact-map .ll-interchange{width:calc(14px / var(--ll-fit-scale,1));height:calc(14px / var(--ll-fit-scale,1))}
+#learning-lines .ll-map-fit.is-compact-map .ll-map-code{font-size:calc(10.5px / var(--ll-fit-scale,1))}
+#learning-lines .ll-map-fit.is-pocket-map .ll-map-code{font-size:calc(9px / var(--ll-fit-scale,1))}
+#learning-lines .ll-map-fit.is-pocket-map [data-course=BT1101] .ll-map-label,#learning-lines .ll-map-fit.is-pocket-map [data-course=CFG1003] .ll-map-label,#learning-lines .ll-map-fit.is-pocket-map [data-course=IS2218] .ll-map-label{margin-left:calc(-3px / var(--ll-fit-scale,1))}
+#learning-lines .ll-map-fit.is-pocket-map [data-course=MA1522] .ll-map-label,#learning-lines .ll-map-fit.is-pocket-map [data-course=CFG1004] .ll-map-label{margin-left:calc(3px / var(--ll-fit-scale,1))}
+#learning-lines .ll-map-fit.is-pocket-map [data-course=IS2101] .ll-map-label{margin-left:calc(4px / var(--ll-fit-scale,1))}
+#learning-lines .ll-map-fit.is-pocket-map [data-course=BT2102] .ll-map-label{top:auto;bottom:calc(30px / var(--ll-fit-scale,1))}
+#learning-lines .ll-map-fit.is-pocket-map [data-course=CFG1002] .ll-map-label{top:auto;bottom:calc(30px / var(--ll-fit-scale,1));left:50%;right:auto;margin-left:calc(-4px / var(--ll-fit-scale,1));transform:translateX(-50%);text-align:center}
+#learning-lines .ll-map-fit.is-pocket-map [data-course=NUR1113A] .ll-map-label{top:calc(30px / var(--ll-fit-scale,1));bottom:auto}
+#learning-lines .ll-cartouche{top:calc(18px / var(--ll-fit-scale,1))}
+#learning-lines .ll-cartouche strong{font-size:calc(30px / var(--ll-fit-scale,1))}
+#learning-lines .ll-cartouche small{font-size:calc(11px / var(--ll-fit-scale,1))}
+#learning-lines .is-compact-map .ll-cartouche strong{font-size:calc(22px / var(--ll-fit-scale,1))}
+#learning-lines .is-pocket-map .ll-cartouche strong{font-size:calc(15px / var(--ll-fit-scale,1))}
+#learning-lines .ll-track-bed{stroke-width:calc(9px / var(--ll-fit-scale,1))}
+#learning-lines .ll-track{stroke-width:calc(4px / var(--ll-fit-scale,1))}
+#learning-lines .ll-track-seam{stroke-width:calc(1px / var(--ll-fit-scale,1))}
+#learning-lines #ll-journey{stroke-width:calc(3px / var(--ll-fit-scale,1))}
+</style>
 <style id="railway-ticket-design">
 #learning-lines{--ticket-stock:#fffdf6}
 [data-theme=night] #learning-lines{--ticket-stock:#20352d}
@@ -597,14 +627,49 @@ h3{font-size:1.1rem;line-height:1.4}
 .intern-snapshot-footer::before{content:'';width:5px;height:5px;flex:none;border-radius:50%;background:currentColor}
 @media(max-width:620px){.intern-preview{margin-top:17px}.intern-preview-screen{padding:13px 12px 11px}.intern-preview-copy strong{font-size:.67rem}.intern-preview figcaption{font-size:.53rem}}
 </style>
-<style id="evidence-console-design">
-.case-console{margin-top:44px;border:1px solid #60726d;border-radius:12px;background:#192528;overflow:hidden;scroll-margin-top:100px;color:#eff4ef}
-.console-head{display:flex;justify-content:space-between;gap:24px;padding:26px 28px;border-bottom:1px solid #435650}.console-head h3{font:1.8rem Bookman,Georgia,serif;margin:0 0 8px}.console-head p:last-child{margin:0;font-size:.87rem;color:#baccc5}.console-kicker{font:.65rem/1.6 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em;color:#a1b9af;margin-bottom:8px}.console-demo{font-size:.68rem;color:#baccc5;align-self:start;border:1px solid #52675f;border-radius:4px;padding:6px 9px;white-space:nowrap}
-.console-stages{display:grid;grid-template-columns:repeat(6,1fr);background:#22312f;border-bottom:1px solid #435650}.console-stages button{background:none;color:#c5d3cd;border:0;border-right:1px solid #435650;padding:14px 10px;min-height:54px;font-size:.75rem;cursor:pointer}.console-stages button span{display:block;font:.6rem ui-monospace,monospace;color:#9bb2a7;margin-bottom:5px}.console-stages button[aria-pressed=true]{color:#182a24;background:#c4d8c6}.console-stages button[aria-pressed=true] span{color:#38564a}.console-stages button:hover{box-shadow:inset 0 -3px #bf985e}
-.console-body{display:grid;grid-template-columns:1fr 1.15fr;gap:32px;padding:28px}.console-decision h3{font:1.3rem Bookman,Georgia,serif;margin:0 0 14px}.console-decision>p:not(.console-kicker){font-size:.88rem;line-height:1.75;color:#d5dfd8;min-height:7em}.console-meta{margin:22px 0 0}.console-meta>div{border-top:1px solid #435650;padding:12px 0}.console-meta dt{font-size:.65rem;text-transform:uppercase;letter-spacing:.07em;color:#9db5aa;margin-bottom:5px}.console-meta dd{margin:0;font-size:.8rem;line-height:1.6;color:#e0e8e0}
-.console-record{min-width:0;background:#14201f;border:1px solid #435650;border-radius:7px;overflow:hidden}.console-record-head{display:flex;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid #435650;font:.68rem ui-monospace,monospace;color:#c2d6c9}.console-record-head span:last-child{color:#e0bf87;text-align:right}#console-fields{padding:0 16px;margin:0;min-height:190px}#console-fields>div{display:grid;grid-template-columns:minmax(90px,.65fr) minmax(0,1fr);gap:16px;padding:11px 0;border-bottom:1px solid #334840;font-size:.77rem;line-height:1.5}#console-fields dt{color:#9bb8a8;overflow-wrap:anywhere}#console-fields dd{color:#e3eae1;margin:0;overflow-wrap:anywhere;white-space:pre-wrap}#console-raw{padding:13px 16px}#console-raw summary{cursor:pointer;font-size:.75rem;color:#c8d7cc;min-height:28px}#console-raw pre{margin:12px 0 0;max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:transparent;border:0;padding:0;color:#c2d8c7;font:12px/1.65 ui-monospace,monospace}
-.console-footer{display:flex;flex-wrap:wrap;align-items:center;gap:20px;padding:14px 28px;border-top:1px solid #435650}.console-footer label{display:flex;align-items:center;gap:12px;font-size:.75rem}.console-footer input{width:130px;accent-color:#c4d8c6}.console-footer button{background:none;color:#e3eae1;border:1px solid #71877b;border-radius:5px;padding:9px 13px;min-height:44px;cursor:pointer}.console-footer small{color:#9db5aa;font-size:.7rem}.case-console button:focus-visible,.case-console input:focus-visible{outline:2px solid #e0bf87;outline-offset:-4px}
-@media(max-width:650px){.console-head{display:block;padding:20px}.console-demo{display:inline-block;margin-top:12px}.console-stages{grid-template-columns:repeat(3,1fr)}.console-stages button{border-bottom:1px solid #435650}.console-body{grid-template-columns:1fr;padding:20px;gap:18px}.console-decision>p:not(.console-kicker){min-height:0}.console-footer{padding:14px 20px;gap:10px 18px}}
+<style id="inline-evidence-design">
+.incident{top:88px;min-width:0}
+.incident .incident-label{font:.63rem/1.6 ui-monospace,Consolas,monospace;letter-spacing:.06em;margin-bottom:13px}
+.incident .incident-title{font-size:1.3rem;line-height:1.35;margin-bottom:17px}
+.incident .incident-detail{font-size:.82rem;line-height:1.7;min-height:72px;margin-bottom:0}
+.incident .story-controls{margin-top:10px;gap:18px}
+.incident .story-controls button{min-height:36px}
+.rca-inline-evidence{margin-top:18px;padding:15px 16px 12px;border:1px solid #526b63;border-radius:8px;background:#192b28;color:#e5eee7}
+.rca-evidence-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:5px}
+.rca-evidence-heading h3{font:600 .79rem/1.5 OpenSans,Arial,sans-serif;margin:0}
+#evidence-stage-count{font:.62rem/1.5 ui-monospace,Consolas,monospace;color:#dabc92;white-space:nowrap}
+.rca-evidence-source{font:.57rem/1.6 ui-monospace,Consolas,monospace;color:#9fbaac;margin:0 0 9px}
+#evidence-summary{margin:0;min-height:93px}
+#evidence-summary>div{display:grid;grid-template-columns:72px minmax(0,1fr);gap:9px;padding:6px 0;border-top:1px solid #344d43;font-size:.69rem;line-height:1.55}
+#evidence-summary dt{color:#9fbaac}#evidence-summary dd{margin:0;color:#e1ebe3;overflow-wrap:anywhere}
+.rca-evidence-rule{display:flex;align-items:flex-start;gap:7px;border-top:1px solid #344d43;margin:5px 0 0;padding-top:9px;min-height:40px;font-size:.65rem;line-height:1.6;color:#e0bf91}
+.rca-evidence-rule svg{width:12px;height:14px;flex:none;margin-top:2px}
+.rca-evidence-open{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:36px;padding:6px 0 0;border:0;background:transparent;color:#d6e6d8;font-size:.68rem;line-height:1.5;text-align:left;cursor:pointer}
+.rca-evidence-open>span{font:.73rem ui-monospace,Consolas,monospace;color:#acbfb3}
+.rca-evidence-open:hover{color:#fff3dd}.rca-evidence-open:focus-visible{outline:2px solid #dfb98c;outline-offset:3px;border-radius:2px}
+.rca-record-dialog{position:fixed;inset:0;margin:auto;padding:0;width:min(660px,calc(100% - 28px));max-height:85dvh;overflow:auto;overscroll-behavior:contain;background:#192b28;color:#e5eee7;border:1px solid #657d70;border-radius:12px;box-shadow:0 26px 90px rgba(0,0,0,.35)}
+.rca-record-dialog::backdrop{background:rgba(8,19,16,.68);backdrop-filter:blur(5px)}
+.rca-record-header{position:sticky;top:0;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:20px 24px 16px;background:#192b28;border-bottom:1px solid #435b4f}
+#console-time{margin:0 0 7px;font:.6rem/1.6 ui-monospace,Consolas,monospace;color:#a5bfb0;letter-spacing:.06em}
+#evidence-title{font:1.45rem/1.3 Bookman,Georgia,serif;margin:0}
+#rca-record-close{flex:none;min-height:36px;padding:5px 0 5px 12px;border:0;background:transparent;color:#d4e0d5;font:.72rem OpenSans,Arial,sans-serif;cursor:pointer}
+#rca-record-close span{font-size:1.2rem;vertical-align:-1px;margin-left:7px}
+.rca-record-body{padding:20px 24px 22px}
+#evidence-explanation{font-size:.84rem;line-height:1.8;margin:0 0 19px;color:#d5e1d7}
+.rca-record-meta{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:22px;margin:0 0 23px;padding-bottom:20px;border-bottom:1px solid #435b4f}
+.rca-record-meta dt{font:.57rem/1.6 ui-monospace,Consolas,monospace;letter-spacing:.04em;text-transform:uppercase;color:#9fb9a9;margin-bottom:6px}
+.rca-record-meta dd{font-size:.74rem;line-height:1.7;margin:0;overflow-wrap:anywhere}
+.rca-record-heading{display:flex;justify-content:space-between;gap:15px;font:.63rem/1.6 ui-monospace,Consolas,monospace;color:#abc5b2;margin-bottom:8px}
+#console-state{color:#e2c293;text-align:right}
+#console-fields{margin:0;border-top:1px solid #435b4f}
+#console-fields>div{display:grid;grid-template-columns:minmax(90px,.65fr) minmax(0,1fr);gap:16px;padding:10px 0;border-bottom:1px solid #344d43;font-size:.75rem;line-height:1.6}
+#console-fields dt{color:#9fb9a9;overflow-wrap:anywhere}#console-fields dd{color:#e1ebe3;margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+#console-raw{margin-top:18px}#console-raw summary{font-size:.73rem;color:#c5d9c7;cursor:pointer;min-height:30px}
+#console-raw pre{margin:10px 0 0;max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#12221d;border:1px solid #344d43;border-radius:5px;padding:15px;color:#c8e0cc;font:11px/1.7 ui-monospace,Consolas,monospace}
+.rca-record-dialog footer{padding:12px 24px;border-top:1px solid #435b4f;font:.6rem/1.6 ui-monospace,Consolas,monospace;color:#9fb9a9}
+.rca-record-dialog button:focus-visible,.rca-record-dialog summary:focus-visible{outline:2px solid #dfb98c;outline-offset:3px}
+@media(min-width:621px) and (max-width:980px){.incident{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px}.rca-inline-evidence{margin-top:0}}
+@media(max-width:620px){.rca-record-header{padding:17px 18px 14px}.rca-record-body{padding:17px 18px 19px}.rca-record-meta{grid-template-columns:1fr;gap:14px}.rca-record-dialog footer{padding:12px 18px}.rca-inline-evidence{margin-top:16px}.incident .incident-detail{min-height:0}}
 </style><style id="work-summary-design">
 .summary-view{display:none;min-height:75vh}
 body[data-view=summary] .summary-view{display:block}
@@ -819,7 +884,8 @@ html.work-transitioning{scroll-behavior:auto!important}
 <article class="work-row" id="stm-experience"><div class="work-date">Jun – Dec 2026<span class="duration">6 months</span>STMicroelectronics</div><div><h3>MLOps Intern</h3><p class="work-place">Singapore</p><ul><li>Built an approval-gated RCA copilot that proposes causes, checks live evidence with approved diagnostic tools, and keeps remediation behind engineer review.</li><li>Automated Airflow alert monitoring and ticket creation, reducing manual monitoring by roughly two hours per week.</li><li>Developed a Vue.js, Node.js and MariaDB platform for multi-million-dollar project tracking, with automated monthly KPI snapshots and Spotfire synchronization.</li></ul></div></article>
 <article class="work-row" id="research-experience"><div class="work-date">Mar 2026 – Present<span class="duration" id="research-duration">Since Mar 2026</span>NUS Medicine</div><div><h3>Research Data Analytics Assistant</h3><p class="work-place">Yong Loo Lin School of Medicine · Singapore</p><p class="research-supervisor">Faculty supervision: <a href="https://medicine.nus.edu.sg/nursing/our-people/our-faculty/assistant-professors/dong-yanhong-catherine/" target="_blank" rel="noopener noreferrer">Assistant Professor Dong Yanhong (Catherine)<span class="ll-sr-only"> (opens in a new tab)</span></a><span class="research-reporting">Day-to-day reporting: <span class="research-reporting-name">Xiang Cong Tham</span></span><span class="research-affiliation">Alice Lee Centre for Nursing Studies</span></p><ul><li>Studied associations between biomarkers and cognition in patients with heart failure using age- and education-adjusted analyses.</li><li>Built a Python pipeline for 117 partial Spearman correlations and optimized a 1,000-iteration label-permutation test with NumPy.</li><li>Applied Bonferroni correction to account for multiple comparisons.</li></ul></div></article></section>
 </div>
-<section class="rca-section" id="rca"><div class="shell"><h2>An incident, followed from alert to action.</h2><p class="rca-lead">A simplified, fictional example based on the approval-gated RCA workflow I built at STMicroelectronics. The sequence runs on its own. Select a stage to inspect its evidence, or try a different outcome.</p><div class="rca-picker"><label for="incident-scenario">What does the live check find?</label><select id="incident-scenario"><option value="stopped">Worker service stopped</option><option value="recovered">Already recovered</option><option value="inconclusive">Evidence inconclusive</option></select><small>Fictional evidence · no live systems or commands</small></div><div class="story"><div class="incident" id="incident" data-state="alert"><p class="incident-label">Illustrative case · pipeline worker</p><p class="incident-title">A pipeline worker stops responding.</p><p class="incident-status" id="incident-status">Alert raised</p><p class="incident-detail" id="incident-detail">A monitoring probe reports failed SSH connectivity and groups the evidence into an incident.</p><div class="event-log" id="event-log" aria-hidden="true"><span>14:32:08 · SSH_CONNECT_FAIL</span></div><div class="story-controls"><button type="button" id="story-pause" aria-label="Pause incident animation">Pause</button><button type="button" id="story-replay" aria-label="Replay incident animation">Replay</button></div></div><div class="steps-wrap"><span class="flow-fill" aria-hidden="true"></span><span class="flow-dot" aria-hidden="true"></span><ol class="steps" id="story-steps">
+<section class="rca-section" id="rca"><div class="shell"><h2>An incident, followed from alert to action.</h2><p class="rca-lead">A simplified, fictional example based on the approval-gated RCA workflow I built at STMicroelectronics. The sequence runs on its own. Select a stage to pause and inspect its evidence, or try a different outcome.</p><div class="rca-picker"><label for="incident-scenario">What does the live check find?</label><select id="incident-scenario"><option value="stopped">Worker service stopped</option><option value="recovered">Already recovered</option><option value="inconclusive">Evidence inconclusive</option></select><small>Fictional evidence · no live systems or commands</small></div><div class="story"><div class="incident" id="incident" data-state="alert"><div class="incident-overview"><p class="incident-label">Illustrative incident · DEMO-042</p><p class="incident-title">A worker stops responding.</p><p class="incident-status" id="incident-status">Alert raised</p><p class="incident-detail" id="incident-detail">An SSH probe times out. The symptom becomes an incident; its cause is not yet established.</p><div class="story-controls"><button type="button" id="story-pause" aria-label="Pause incident animation">Pause</button><button type="button" id="story-replay" aria-label="Replay incident animation">Replay</button></div></div>
+<section class="rca-inline-evidence" id="rca-evidence" aria-labelledby="inline-evidence-title"><div class="rca-evidence-heading"><h3 id="inline-evidence-title">Stage evidence</h3><span id="evidence-stage-count">01 / 06</span></div><p class="rca-evidence-source" id="evidence-source">Monitoring probe</p><dl id="evidence-summary"><div><dt>Signal</dt><dd>SSH_CONNECT_FAIL</dd></div><div><dt>Target</dt><dd>pipeline-worker</dd></div><div><dt>Cause</dt><dd>not established</dd></div></dl><p class="rca-evidence-rule"><svg viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="2" y="7" width="10" height="7" rx="1.5"/><path d="M4 7V4a3 3 0 0 1 6 0v3"/></svg><span id="evidence-rule">Diagnosis only · no changes authorised</span></p><button class="rca-evidence-open" id="evidence-inspect" type="button" aria-haspopup="dialog" aria-controls="rca-record-dialog">Inspect full record <span aria-hidden="true">{ }</span></button></section></div><div class="steps-wrap"><span class="flow-fill" aria-hidden="true"></span><span class="flow-dot" aria-hidden="true"></span><ol class="steps" id="story-steps">
 <li class="step active" data-step="0"><div class="step-head"><span class="step-count">01</span><h3><button class="step-select" type="button">Alert</button></h3></div><p>A failed SSH probe becomes an incident with its source evidence.</p></li>
 <li class="step" data-step="1"><div class="step-head"><span class="step-count">02</span><h3><button class="step-select" type="button">Orchestrator</button></h3></div><p>Coordinates the workflow, records progress and handles retries.</p></li>
 <li class="step" data-step="2"><div class="step-head"><span class="step-count">03</span><h3><button class="step-select" type="button">Proposer</button></h3></div><p>Suggests a stalled worker service from curated history. It remains a hypothesis.</p></li>
@@ -841,11 +907,7 @@ html.work-transitioning{scroll-behavior:auto!important}
 <g class="diagram-node" data-node="4"><rect x="92" y="372" width="136" height="66" rx="9"/><g class="diagram-icon"><circle cx="116" cy="393" r="5"/><path d="M107 412 Q116 402 125 412 M126 398 L130 402 L137 394"/></g><text class="diagram-label" x="143" y="401"><tspan x="143">Engineer</tspan><tspan x="143" dy="16">review</tspan></text></g>
 <line class="approval-line" x1="18" y1="455" x2="302" y2="455"/><text class="approval-text" x="175" y="450">approval gate</text>
 <g class="diagram-node" data-node="5"><rect x="92" y="474" width="136" height="66" rx="9"/><g class="diagram-icon"><rect x="106" y="492" width="26" height="23" rx="2"/><path d="M111 500 L115 503 L111 506 M118 508 H126"/></g><text class="diagram-label" x="142" y="509">Executor</text></g>
-</svg></figure></div><section class="case-console" id="rca-evidence" aria-labelledby="console-title">
-<header class="console-head"><div><p class="console-kicker">Illustrative incident / DEMO-042</p><h3 id="console-title">Follow the evidence.</h3><p>Inspect what each stage knows, and what it is allowed to do.</p></div><span class="console-demo">Fictional records · no live execution</span></header>
-<nav class="console-stages" aria-label="Inspect an incident stage"><button type="button" data-evidence-stage="0" aria-pressed="false"><span>01</span>Alert</button><button type="button" data-evidence-stage="1" aria-pressed="false"><span>02</span>Orchestrator</button><button type="button" data-evidence-stage="2" aria-pressed="false"><span>03</span>Proposer</button><button type="button" data-evidence-stage="3" aria-pressed="false"><span>04</span>Verifier</button><button type="button" data-evidence-stage="4" aria-pressed="false"><span>05</span>Review</button><button type="button" data-evidence-stage="5" aria-pressed="false"><span>06</span>Executor</button></nav>
-<div class="console-body"><div class="console-decision"><p class="console-kicker" id="console-time"></p><h3 id="evidence-title">01 / Alert</h3><p id="evidence-explanation"></p><dl class="console-meta"><div><dt>Evidence source</dt><dd id="console-source"></dd></div><div><dt>Decision boundary</dt><dd id="console-gate"></dd></div></dl></div><div class="console-record"><div class="console-record-head"><span>Stage record</span><span id="console-state"></span></div><dl id="console-fields"></dl><details id="console-raw"><summary>Inspect raw JSON</summary><pre id="evidence-code" tabindex="0" aria-label="Illustrative evidence at the selected stage"></pre></details></div></div>
-<footer class="console-footer"><label for="console-scrub">Inspect stage <input id="console-scrub" type="range" min="0" max="5" step="1" value="0"></label><button id="console-play" type="button">Pause story</button><small>Selecting evidence pauses the story.</small></footer></section><p class="rca-boundary">The Verifier cannot remediate. The Executor does not ask an LLM to invent commands. If the system is already healthy or the evidence is inconclusive, the command is skipped or returned for manual review.</p></div></section>
+</svg></figure></div><dialog class="rca-record-dialog" id="rca-record-dialog" aria-labelledby="evidence-title"><header class="rca-record-header"><div><p id="console-time">14:32:08 / DEMO-042</p><h3 id="evidence-title">01 / Alert</h3></div><button id="rca-record-close" type="button" aria-label="Close evidence record" autofocus>Close <span aria-hidden="true">×</span></button></header><div class="rca-record-body"><p id="evidence-explanation"></p><dl class="rca-record-meta"><div><dt>Evidence source</dt><dd id="console-source"></dd></div><div><dt>Decision boundary</dt><dd id="console-gate"></dd></div></dl><div class="rca-record-heading"><span>Full stage record</span><span id="console-state"></span></div><dl id="console-fields"></dl><details id="console-raw"><summary>Inspect raw JSON</summary><pre id="evidence-code" tabindex="0" aria-label="Illustrative evidence at the selected stage"></pre></details></div><footer>Fictional record · no live execution</footer></dialog><p class="rca-boundary">The Verifier cannot remediate. The Executor does not ask an LLM to invent commands. If the system is already healthy or the evidence is inconclusive, the command is skipped or returned for manual review.</p></div></section>
 <div class="shell">
 <section class="learning-lines" id="learning-lines" aria-labelledby="learning-title">
   <div class="ll-heading"><div><p class="eyebrow">NUS / the ideas behind the work</p><h2 id="learning-title">Learning map.</h2></div><div><p>From statistical models to software, with a few stops in science fiction and philosophy. Explore the modules that make up my NUS journey.</p><span class="ll-meta">27 modules &amp; enrichment courses · 5 subject routes</span></div></div>
@@ -1675,7 +1737,6 @@ html.work-transitioning{scroll-behavior:auto!important}
   const incident = document.getElementById('incident');
   const status = document.getElementById('incident-status');
   const detail = document.getElementById('incident-detail');
-  const log = document.getElementById('event-log');
   const steps = [...document.querySelectorAll('.step')];
   const diagramNodes = [...document.querySelectorAll('.diagram-node')];
   const diagramEdges = [...document.querySelectorAll('.diagram-edge')];
@@ -1684,6 +1745,11 @@ html.work-transitioning{scroll-behavior:auto!important}
   const pause = document.getElementById('story-pause');
   const replay = document.getElementById('story-replay');
   const selector = document.getElementById('incident-scenario');
+  const recordDialog = document.getElementById('rca-record-dialog');
+  const inspectRecord = document.getElementById('evidence-inspect');
+  const closeRecord = document.getElementById('rca-record-close');
+  const compactEvidence = matchMedia('(max-width: 980px)');
+  let recordReturnFocus = null, recordBackdropPress = false;
   const titles = ['Alert','Orchestrator','Proposer','Verifier','Engineer review','Executor'];
   const common = [
     ['Alert raised','An initial SSH probe times out. This records a symptom, not a root cause.','14:32:08 · SSH_CONNECT_FAIL', {event:'SSH_CONNECT_FAIL',target:'pipeline-worker',probe:'timeout',cause:'not established'}],
@@ -1712,6 +1778,29 @@ html.work-transitioning{scroll-behavior:auto!important}
     const first = steps[0].offsetTop + 12, y = steps[current].offsetTop + 12;
     dot.style.top = `${y - 6}px`; fill.style.height = `${Math.max(0, y - first)}px`;
   }
+  function fillEvidenceFields(target, entries) {
+    target.replaceChildren();
+    entries.forEach(([key,value])=>{
+      const row=document.createElement('div'),term=document.createElement('dt'),definition=document.createElement('dd');
+      term.textContent=key.replaceAll('_',' ');
+      definition.textContent=typeof value==='object'?JSON.stringify(value,null,2):String(value);
+      row.append(term,definition);target.append(row);
+    });
+  }
+  function summaryFields(n, scenario, record) {
+    if(n===0) return [['Signal',record.event],['Target',record.target],['Cause',record.cause]];
+    if(n===1) return [['Route',record.route.join(' → ')],['Diagnostics',record.diagnostics],['Remediation',record.remediation]];
+    if(n===2) return [['Hypothesis',record.hypothesis],['Basis',record.basis],['Verified',record.verified?'Yes':'Not yet']];
+    if(n===3) return [['SSH',record.ssh],['Worker',record.service],['Health',record.http_health]];
+    if(n===4) {
+      if(scenario==='stopped') return [['Decision',record.decision],['Action',record.action],['Scope',record.scope]];
+      if(scenario==='recovered') return [['Decision',record.decision],['Reason',record.reason],['Approval','Not requested']];
+      return [['Decision',record.decision],['Missing',record.missing],['Approval','Not granted']];
+    }
+    return record.action_performed
+      ? [['Action',record.action],['Postchecks',`${record.postcheck.service} · ${record.postcheck.http_health}`],['Audit',record.audit]]
+      : [['Action','None'],['Outcome',record.outcome],['Audit',record.audit]];
+  }
   function render(n) {
     current = n;
     const scenario = selector.value, frames = [...common,...endings[scenario]];
@@ -1731,17 +1820,16 @@ html.work-transitioning{scroll-behavior:auto!important}
     document.getElementById('evidence-title').textContent=`0${n+1} / ${titles[n]}`;
     document.getElementById('evidence-explanation').textContent=frames[n][1];
     document.getElementById('evidence-code').textContent=JSON.stringify(frames[n][3],null,2);
-    document.querySelectorAll('[data-evidence-stage]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.evidenceStage)===n)));
-    document.getElementById('console-scrub').value=String(n);
     document.getElementById('console-time').textContent=frames[n][2].split(' · ')[0]+' / DEMO-042';
     document.getElementById('console-state').textContent=frames[n][0];
-    document.getElementById('console-source').textContent=n===5&&scenario!=='stopped'?'Workflow disposition and verification record':['Monitoring probe','Workflow incident record','Similar historical incident','Current SSH, service and HTTP checks','Engineer review record','Registered action and postchecks'][n];
+    const source=n===5&&scenario!=='stopped'?'Workflow disposition and verification record':['Monitoring probe','Workflow incident record','Similar historical incident','Current SSH, service and HTTP checks','Engineer review record','Registered action and postchecks'][n];
+    document.getElementById('console-source').textContent=source;
+    document.getElementById('evidence-source').textContent=source;
+    document.getElementById('evidence-stage-count').textContent=`0${n+1} / 06`;
+    document.getElementById('evidence-rule').textContent=n<3?'Diagnosis only · no changes authorised':n===3?'Read-only checks · no remediation':scenario==='stopped'?(n===4?'One registered action approved':'Approved action only · verify recovery'):scenario==='recovered'?'Healthy now · restart skipped':'Unconfirmed cause · execution blocked';
     document.getElementById('console-gate').textContent=n<3?'Diagnosis only. A proposal does not authorise a change.':n===3?'Verification is read-only. Evidence must support the proposed cause.':scenario==='stopped'?(n===4?'Explicit engineer approval for one registered action.':'Recheck target and approval, execute the registered action, then verify health.'):scenario==='recovered'?'No remediation: the current checks already pass.':'No execution: evidence is incomplete and approval is absent.';
-    const fields=document.getElementById('console-fields');fields.replaceChildren();
-    Object.entries(frames[n][3]).forEach(([key,value])=>{const row=document.createElement('div'),term=document.createElement('dt'),definition=document.createElement('dd');term.textContent=key.replaceAll('_',' ');definition.textContent=typeof value==='object'?JSON.stringify(value,null,2):String(value);row.append(term,definition);fields.append(row)});
-
-    log.replaceChildren(...frames.slice(0,n+1).map(frame=>{const span=document.createElement('span');span.textContent=frame[2];return span}));
-    log.scrollTop=log.scrollHeight;
+    fillEvidenceFields(document.getElementById('console-fields'),Object.entries(frames[n][3]));
+    fillEvidenceFields(document.getElementById('evidence-summary'),summaryFields(n,scenario,frames[n][3]));
     incident.dataset.state=n===5 ? (scenario==='inconclusive'?'review':'resolved') : 'alert';
     scene.dataset.outcome=scenario;
     position();
@@ -1752,21 +1840,42 @@ html.work-transitioning{scroll-behavior:auto!important}
     if(!visible||paused||document.hidden||motion.matches||document.body.dataset.view!=='home')return;
     timer=setTimeout(()=>{render(current===5?0:current+1);schedule()},current===5?5500:3200);
   }
-  function setPaused(value){paused=value;document.getElementById('console-play').textContent=value?'Play story':'Pause story';pause.textContent=value?'Play':'Pause';pause.setAttribute('aria-label',value?'Play incident animation':'Pause incident animation');schedule()}
-  steps.forEach((step,i)=>step.querySelector('button').addEventListener('click',()=>{setPaused(true);render(i)}));
-  document.querySelectorAll('[data-evidence-stage]').forEach(button=>button.addEventListener('click',()=>{setPaused(true);render(Number(button.dataset.evidenceStage))}));
-  document.getElementById('console-scrub').addEventListener('input',event=>{setPaused(true);render(Number(event.target.value))});
-  document.getElementById('console-play').addEventListener('click',()=>setPaused(!paused));
-  document.getElementById('console-raw').addEventListener('toggle',event=>{if(event.target.open)setPaused(true)});
-  document.getElementById('rca-evidence').addEventListener('focusin',event=>{if(event.target.id!=='console-play')setPaused(true)});
+  function setPaused(value){paused=value;pause.textContent=value?'Play':'Pause';pause.setAttribute('aria-label',value?'Play incident animation':'Pause incident animation');schedule()}
+  function openRecord(trigger) {
+    setPaused(true);recordReturnFocus=trigger||document.activeElement;
+    if(!recordDialog.open) recordDialog.showModal();
+    closeRecord.focus({preventScroll:true});
+  }
+  steps.forEach((step,i)=>step.querySelector('button').addEventListener('click',()=>{
+    setPaused(true);render(i);
+    if(compactEvidence.matches) openRecord(step.querySelector('button'));
+  }));
+  inspectRecord.addEventListener('click',()=>openRecord(inspectRecord));
+  closeRecord.addEventListener('click',()=>recordDialog.close());
+  function onRecordBackdrop(event) {
+    if(event.target!==recordDialog) return false;
+    const rect=recordDialog.getBoundingClientRect();
+    return event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom;
+  }
+  recordDialog.addEventListener('pointerdown',event=>{recordBackdropPress=onRecordBackdrop(event)});
+  recordDialog.addEventListener('pointercancel',()=>{recordBackdropPress=false});
+  recordDialog.addEventListener('click',event=>{
+    if(recordBackdropPress&&onRecordBackdrop(event)) recordDialog.close();
+    recordBackdropPress=false;
+  });
+  recordDialog.addEventListener('close',()=>{
+    recordBackdropPress=false;
+    if(document.body.dataset.view==='home') recordReturnFocus?.focus({preventScroll:true});
+    recordReturnFocus=null;
+  });
+  document.getElementById('rca-evidence').addEventListener('focusin',()=>setPaused(true));
 
   selector.addEventListener('change',()=>{setPaused(true);render(3)});
-  document.getElementById('evidence-code').addEventListener('focus',()=>setPaused(true));
   pause.addEventListener('click',()=>setPaused(!paused));
   replay.addEventListener('click',()=>{render(0);setPaused(false)});
   document.addEventListener('visibilitychange',schedule);
-  addEventListener('hashchange',schedule);addEventListener('resize',position);
-  function motionChanged(){document.getElementById('console-play').hidden=motion.matches;pause.hidden=motion.matches;replay.hidden=motion.matches;if(motion.matches)render(5);schedule()}
+  addEventListener('hashchange',()=>{if(document.body.dataset.view!=='home'&&recordDialog.open)recordDialog.close();schedule()});addEventListener('resize',position);
+  function motionChanged(){pause.hidden=motion.matches;replay.hidden=motion.matches;if(motion.matches)render(5);schedule()}
   motion.addEventListener('change',motionChanged);
   render(motion.matches?5:0);motionChanged();
   if('IntersectionObserver' in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;schedule()},{threshold:.08}).observe(scene);
@@ -1869,13 +1978,26 @@ html.work-transitioning{scroll-behavior:auto!important}
   const journeyBar=root.querySelector('.ll-journey-bar');
   const siteHeader=document.querySelector('.site-header');
   let mapLandingFrame=0,mapLandingPending=false;
+  let mapLayoutKey='',engineScale=1,refreshJourney=null;
   const isMapDestination=()=>['#learning-railway','#learning-lines'].includes(window.location?.hash);
   function syncMapFit() {
-    root.style.setProperty('--ll-header-offset',`${(siteHeader?.getBoundingClientRect().height||72)+12}px`);
+    const headerOffset=(siteHeader?.getBoundingClientRect().height||72)+12;
+    root.style.setProperty('--ll-header-offset',`${headerOffset}px`);
     const width=mapFit.getBoundingClientRect().width;
     if(width<=0) return;
-    mapScale.style.setProperty('--ll-fit-scale',String(width/1100));
-    mapFit.classList.toggle('is-compact-map',width<820);
+    const barHeight=journeyBar?.getBoundingClientRect().height||56;
+    const height=Math.min(width*(width<420?832:800)/1100,Math.max(1,innerHeight-headerOffset-barHeight-20));
+    const key=`${width.toFixed(2)}:${height.toFixed(2)}`;
+    if(key===mapLayoutKey) return;
+    mapLayoutKey=key;
+    const scale=width/1100;
+    mapScale.style.setProperty('--ll-fit-scale',String(scale));
+    mapFit.style.height=`${height}px`;
+    mapScale.style.height=mapGroup.style.height=`${height/scale}px`;
+    const compactMap=width<1100||height<420;
+    mapFit.classList.toggle('is-compact-map',compactMap);
+    mapFit.classList.toggle('is-pocket-map',width<420||height<260);
+    reflowRailway(height,scale,compactMap);
   }
   function syncMapLayout() {
     const open=!inspector.classList.contains('is-dismissed');
@@ -1885,7 +2007,7 @@ html.work-transitioning{scroll-behavior:auto!important}
     syncMapFit();
   }
   const mapFitObserver='ResizeObserver' in window?new ResizeObserver(syncMapFit):null;
-  if(mapFitObserver) {mapFitObserver.observe(mapFit);if(siteHeader) mapFitObserver.observe(siteHeader);}
+  if(mapFitObserver) {mapFitObserver.observe(mapFit);if(journeyBar)mapFitObserver.observe(journeyBar);if(siteHeader) mapFitObserver.observe(siteHeader);}
   else root.classList.add('ll-fit-static');
   addEventListener('resize',syncMapFit);
   addEventListener('hashchange',syncMapFit);
@@ -1896,6 +2018,7 @@ html.work-transitioning{scroll-behavior:auto!important}
   const mapStops = new Map([...root.querySelectorAll('.ll-map-stop')].map(el => [el.dataset.course,{x:Number(el.dataset.x),y:Number(el.dataset.y)}]));
   const lineStops = {"A": ["BT1101", "MA1522", "MA1521", "BT2102", "BT2101", "ST2334", "BT4016"], "B": ["CS1010A", "IS1108", "CS2030", "BT2102", "CP2106", "CS2040", "BT3103"], "C": ["CFG1003", "CFG1004", "IS2218", "EC1101E", "IS2238", "IS3103", "BT4016", "IS4303"], "D": ["IS1108", "CFG1002", "IS2101", "IS3103"], "E": ["GEX1011", "GESS1004", "GEC1028", "SC1101E", "NUR1113A"]};
   const origins = {"A": {"x": 65, "y": 250}, "B": {"x": 65, "y": 130}, "C": {"x": 65, "y": 560}, "D": {"x": 65, "y": 60}, "E": {"x": 65, "y": 710}};
+  const baseMapStops=new Map(mapStops),baseOrigins={...origins};
   const journeyStatus = root.querySelector('#ll-journey-status');
   const engineBody = train.querySelector('.ll-engine-body');
   const wheels = [...train.querySelectorAll('.ll-wheel-spin')];
@@ -1911,10 +2034,39 @@ html.work-transitioning{scroll-behavior:auto!important}
       return `C${a.x+(b.x-prev.x)*.16} ${a.y+(b.y-prev.y)*.16} ${b.x-(after.x-a.x)*.16} ${b.y-(after.y-a.y)*.16} ${b.x} ${b.y}`;
     });
   }
+  function reflowRailway(height,scale,compactMap) {
+    const top=Math.max(compactMap?26:40,Math.min(scale*80+6,height*.18));
+    const bottom=compactMap?34:52;
+    engineScale=Math.min(1,Math.max(.05,(top-6)/(scale*80)));
+    const plotHeight=Math.max(1,height-top-bottom);
+    const mapY=y=>(top+(y-60)/655*plotHeight)/scale;
+    const logicalHeight=height/scale;
+    root.querySelectorAll('.ll-map-stop').forEach(button=>{
+      const base=baseMapStops.get(button.dataset.course),point={x:base.x,y:mapY(base.y)};
+      mapStops.set(button.dataset.course,point);
+      button.dataset.y=String(point.y);
+      button.style.setProperty('--y',`${point.y/logicalHeight*100}%`);
+    });
+    Object.entries(baseOrigins).forEach(([route,point])=>{origins[route]={x:point.x,y:mapY(point.y)}});
+    root.querySelectorAll('.ll-track-set').forEach(group=>{
+      const route=group.dataset.route,points=[origins[route],...lineStops[route].map(code=>mapStops.get(code))];
+      const d=`M${points[0].x} ${points[0].y} `+curveSegments(points).join(' ');
+      group.querySelectorAll('.ll-track-bed,.ll-track,.ll-track-seam').forEach(path=>path.setAttribute('d',d));
+    });
+    root.querySelectorAll('.ll-departure').forEach(group=>{
+      const point=origins[group.dataset.route];
+      group.setAttribute('transform',`translate(${point.x} ${point.y}) scale(${1/scale})`);
+    });
+    root.querySelectorAll('.ll-map-contour').forEach(path=>path.setAttribute('transform',`matrix(1 0 0 ${plotHeight/655/scale} 0 ${(top-60*plotHeight/655)/scale})`));
+    root.querySelector('.ll-map-tracks').setAttribute('viewBox',`0 0 1100 ${logicalHeight}`);
+    root.querySelector('.ll-effects').setAttribute('viewBox',`0 0 1100 ${logicalHeight}`);
+    if(refreshJourney) refreshJourney();
+  }
   function clearSteam() {
     steam.forEach(puff=>{puff.active=false;puff.el.setAttribute('opacity','0');});
   }
   function cancelTrip() {
+    refreshJourney=null;
     introTrainActive=false;
     tripToken++;
     if(tripFrame) cancelAnimationFrame(tripFrame);
@@ -1930,10 +2082,11 @@ html.work-transitioning{scroll-behavior:auto!important}
     if(!puff) return;
     const rad=angle*Math.PI/180,cos=Math.cos(rad),sin=Math.sin(rad);
     puff.active=true;puff.born=now;puff.life=1350+(puff.index%4)*95;
-    puff.x=point.x+17*cos+46*sin;
-    puff.y=point.y+17*sin-46*cos;
-    puff.dx=-cos*(14+(puff.index%5)*3)-5;
-    puff.dy=-34-(puff.index%3)*10;
+    puff.size=engineScale;
+    puff.x=point.x+(17*cos+46*sin)*engineScale;
+    puff.y=point.y+(17*sin-46*cos)*engineScale;
+    puff.dx=(-cos*(14+(puff.index%5)*3)-5)*engineScale;
+    puff.dy=(-34-(puff.index%3)*10)*engineScale;
   }
   function drawSteam(now) {
     let count=0;
@@ -1943,7 +2096,7 @@ html.work-transitioning{scroll-behavior:auto!important}
       if(age>=1){puff.active=false;puff.el.setAttribute('opacity','0');continue;}
       const x=puff.x+puff.dx*age+Math.sin(age*7+puff.index)*5*age;
       const y=puff.y+puff.dy*age-12*age*age;
-      const scale=.16+age*1.22;
+      const scale=(.16+age*1.22)*puff.size;
       puff.el.setAttribute('transform',`translate(${x} ${y}) rotate(${puff.index*31+age*24}) scale(${scale})`);
       puff.el.setAttribute('opacity',String(.56*Math.pow(1-age,1.4)));
       count++;
@@ -1962,17 +2115,22 @@ html.work-transitioning{scroll-behavior:auto!important}
       journeyStatus.textContent=`Selected: ${destination}`;done();return;
     }
     const routeStyle=getComputedStyle(mapGroup).getPropertyValue(`--ll-${route.toLowerCase()}`).trim();
-    const d=`M${points[0].x} ${points[0].y} `+curveSegments(points).slice(0,index+1).join(' ');
-    journey.setAttribute('d',d);
-    const distance=journey.getTotalLength();
-    if(!distance){done();return;}
+    let distance=0;
+    refreshJourney=()=>{
+      const currentPoints=[preview?{x:-70,y:origins[route].y}:origins[route],...stops.map(stop=>mapStops.get(stop))];
+      journey.setAttribute('d',`M${currentPoints[0].x} ${currentPoints[0].y} `+curveSegments(currentPoints).slice(0,index+1).join(' '));
+      distance=journey.getTotalLength();
+      journey.style.strokeDasharray=`${distance} ${distance}`;
+    };
+    refreshJourney();
+    if(!distance){refreshJourney=null;done();return;}
     journey.style.stroke=routeStyle;
     journey.style.strokeDasharray=`${distance} ${distance}`;
     journey.style.strokeDashoffset=String(distance);
     train.querySelectorAll('.ll-livery').forEach(el=>el.style.fill=routeStyle);
     if(preview) {
       const departure=journey.getPointAtLength(0);
-      train.setAttribute('transform',`translate(${departure.x} ${departure.y}) rotate(0)`);
+      train.setAttribute('transform',`translate(${departure.x} ${departure.y}) rotate(0) scale(${engineScale})`);
     }
     train.style.display='';train.style.opacity='1';introTrainActive=preview;
     if(!preview) journeyStatus.textContent=`Line ${route} → ${destination}`;
@@ -1991,7 +2149,7 @@ html.work-transitioning{scroll-behavior:auto!important}
       const near=journey.getPointAtLength(Math.max(0,travelled-2));
       const ahead=journey.getPointAtLength(Math.min(distance,travelled+2));
       const angle=Math.atan2(ahead.y-near.y,ahead.x-near.x)*180/Math.PI;
-      train.setAttribute('transform',`translate(${point.x} ${point.y}) rotate(${angle})`);
+      train.setAttribute('transform',`translate(${point.x} ${point.y}) rotate(${angle}) scale(${engineScale})`);
       engineBody.setAttribute('transform',`translate(0 ${Math.sin(travelled*.3)*.45*(1-t)})`);
       wheels.forEach(wheel=>wheel.setAttribute('transform',`rotate(${travelled/8*180/Math.PI})`));
       const crank=travelled/8,dx=Math.cos(crank)*3,dy=Math.sin(crank)*3-4;
@@ -2010,7 +2168,7 @@ html.work-transitioning{scroll-behavior:auto!important}
       }
       if(arrived) train.style.opacity=String(Math.max(0,1-Math.max(0,now-started-duration-500)/700));
       if(t<1||smokeCount) tripFrame=requestAnimationFrame(tick);
-      else {tripFrame=0;train.style.display='none';introTrainActive=false;if(preview) journey.setAttribute('d','');}
+      else {tripFrame=0;train.style.display='none';introTrainActive=false;if(preview) {refreshJourney=null;journey.setAttribute('d','');}}
     }
     tripFrame=requestAnimationFrame(tick);
   }
@@ -2104,8 +2262,7 @@ html.work-transitioning{scroll-behavior:auto!important}
     try {
       const top=(siteHeader?.getBoundingClientRect().height||72)+12;
       const bottom=(journeyBar?.getBoundingClientRect().height||56)+12;
-      const height=Math.max(1,mapViewport.getBoundingClientRect().height);
-      const threshold=Math.min(.98,Math.max(1,innerHeight-top-bottom)*.8/height);
+      const threshold=.98;
       mapEntranceObserver=new IntersectionObserver(entries=>{
         for(const entry of entries) {
           if(entry.isIntersecting&&entry.intersectionRatio>=threshold) startMapEntrance();
