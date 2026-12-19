@@ -13,7 +13,29 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 OpenSans,Arial,sans-serif}
-::selection{background:#d8e8df;color:#152c31}
+@media (forced-colors:none){
+  ::selection{background:#ecd3a3;color:#202a2d;text-shadow:none}
+  [data-theme=night] ::selection,.rca-section ::selection{background:#b4dac6;color:#102921}
+}
+:root{--pointer-ink:#965e20;--pointer-reverse:#b0ecd2}
+:root[data-theme=night]{--pointer-ink:#b0ecd2;--pointer-reverse:#805016}
+.pointer-ring{position:fixed;left:0;top:0;z-index:2147483646;pointer-events:none;visibility:hidden}
+.pointer-ring::before{content:"";position:absolute;left:-8px;top:-8px;width:16px;height:16px;box-sizing:border-box;border-radius:50%;border:1.5px solid currentColor;box-shadow:0 0 0 1px #fff6db26,0 0 0 2px #142b2514;transition:transform .19s cubic-bezier(.2,.8,.2,1),color .14s}
+.pointer-ring{color:var(--pointer-ink)}
+.pointer-ring.over-control::before{transform:scale(1.625);border-width:1px}
+.pointer-ring.on-dark{color:#b0ecd2}
+.pointer-ring.on-inverse{color:var(--pointer-reverse)}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) and (forced-colors:none){
+  .pointer-ring.visible{visibility:visible}
+  .pointer-ripple{position:fixed;pointer-events:none;z-index:2147483645;width:26px;height:26px;margin:-13px;box-sizing:border-box;border:1px solid currentColor;border-radius:50%;opacity:0}
+}
+.nav{position:relative}
+.nav.has-marker a:is(:hover,[aria-current=page]){border-bottom-color:transparent}
+.nav.has-marker::after{content:"";position:absolute;bottom:0;left:0;height:2px;width:var(--marker-width);transform:translateX(var(--marker-left));background:var(--accent);pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+  .nav.has-marker::after{transition:transform .34s cubic-bezier(.2,.8,.2,1),width .34s cubic-bezier(.2,.8,.2,1)}
+}
+@media (forced-colors:active){.nav.has-marker::after{background:Highlight;forced-color-adjust:none}}
 a{color:inherit;text-underline-offset:3px}
 a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 button{font:inherit}
@@ -885,7 +907,6 @@ html.work-transitioning{scroll-behavior:auto!important}
 .hero-index-org{font-size:.875rem;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
 .hero-index-role{font-size:.78rem;line-height:1.55;color:var(--muted);overflow-wrap:anywhere}
 .hero-index-date{font:.625rem/1.6 ui-monospace,Consolas,monospace;color:var(--muted);margin-top:4px}
-.hero-index-row:hover .hero-index-org{text-decoration:underline;text-decoration-color:var(--index-brass);text-underline-offset:4px;text-decoration-thickness:1px}
 .hero-index-row:focus-visible,.hero-index-modules:focus-visible{outline:2px solid var(--blue);outline-offset:5px;border-radius:2px}
 .hero-index-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px 22px;align-items:flex-start;padding-top:21px}
 .hero-index-education{flex:1 1 10rem;min-width:0;display:grid;gap:5px}
@@ -920,10 +941,160 @@ html.work-transitioning{scroll-behavior:auto!important}
 @media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr);gap:36px;padding-top:60px;padding-bottom:72px}.hero-index{justify-self:center;max-width:416px}}
 @media(max-width:480px){.hero{gap:30px;padding-top:48px;padding-bottom:64px}.hero-index-row{grid-template-columns:1rem 46px minmax(0,1fr);column-gap:10px;padding-block:20px}.hero-index-logo{width:46px}.hero-index-title{font-size:1.4rem}.chapter-kicker,#learning-lines .ll-heading .chapter-kicker{font-size:.6rem;letter-spacing:.07em;margin-bottom:12px}.chapter-rule{margin-top:16px}}
 </style>
+<style id="editorial-details">
+/* A small, static grain tile behind the ink. */
+@media screen and (forced-colors:none){
+  :root{--stock-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='154' height='154'%3E%3Cfilter id='g' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.83' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .47 0 0 0 0 .43 0 0 0 0 .35 .15 0 0 0 -.052'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23g)' d='M0 0h154v154H0z'/%3E%3C/svg%3E")}
+  body,.site-header,:root .projects-view,:root .rca-section,.chapter-list{background-image:var(--stock-grain)}
+}
+.hero-index-row{position:relative}
+.hero-index-num{color:var(--muted)}
+.hero-index-org{justify-self:start;background:linear-gradient(var(--index-brass),var(--index-brass)) left bottom/0 1px no-repeat}
+.hero-index-row::after{content:"";position:absolute;right:2px;top:27px;width:10px;height:10px;background:var(--index-brass);clip-path:polygon(0 0,100% 0,100% 100%,87% 100%,87% 22%,10% 100%,0 90%,78% 13%,0 13%);opacity:0;translate:-4px 4px}
+.hero-index-row:is(:hover,:focus-visible) .hero-index-org{background-size:100% 1px}
+.hero-index-row:is(:hover,:focus-visible) .hero-index-num{color:var(--index-brass)}
+.hero-index-row:is(:hover,:focus-visible)::after{opacity:1;translate:0 0}
+.hero-index-org{max-width:calc(100% - 18px)}
+@media(prefers-reduced-motion:no-preference){
+  .hero-index-logo,.hero-index-num,.hero-index-row::after,.hero-index-org{transition:scale .23s,color .18s,opacity .16s,translate .22s,background-size .26s}
+  .hero-index-row:is(:hover,:focus-visible) .hero-index-logo{scale:1.05}
+  :is(.contact-button,.work-summary-link,.theme-toggle,.brief-detail-link,.brief-back,.ll-switch button,.intern-preview-replay,.story-controls button,.ll-replay,.rca-evidence-open,.chapter-picker summary){
+    transition:scale .24s cubic-bezier(.23,1.55,.43,1),translate .18s,transform .24s cubic-bezier(.16,1,.3,1),background-color .2s,border-color .18s,color .18s
+  }
+  @media(hover:hover) and (pointer:fine){
+    :is(.contact-button,.work-summary-link,.theme-toggle,.brief-detail-link,.brief-back,.ll-switch button,.intern-preview-replay,.story-controls button,.ll-replay,.rca-evidence-open):hover{translate:0 -1px}
+  }
+  :is(.contact-button,.work-summary-link,.theme-toggle,.brief-detail-link,.brief-back,.ll-switch button,.intern-preview-replay,.story-controls button,.ll-replay,.rca-evidence-open,.chapter-picker summary):active{
+    scale:.97;translate:0 0;transition-duration:65ms,65ms,.24s,.2s,.18s,.18s
+  }
+}
+.chapter-picker{--brass:#88612c;position:relative;margin-right:auto;color:var(--muted);font-size:.79rem}
+[data-theme=night] .chapter-picker{--brass:#d0b379}
+body:not([data-view=home]) .chapter-picker{display:none}
+.chapter-picker summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;min-width:46px}
+.chapter-picker summary::-webkit-details-marker{display:none}
+.chapter-picker summary::after{content:"";width:5px;height:5px;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-1px) rotate(45deg)}
+.chapter-picker[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.chapter-picker summary:hover,.chapter-picker[open] summary{color:var(--ink)}
+.chapter-picker summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.chapter-picker .folio,.chapter-list span{font:.73rem/1.4 ui-monospace,Consolas,monospace;color:var(--brass)}
+.folio{overflow:hidden;display:block;height:1.4em}
+.folio span{display:block;white-space:pre}
+.chapter-caption{width:11em;white-space:nowrap;border-left:1px solid var(--line);padding-left:10px}
+.chapter-list{position:absolute;left:-16px;top:calc(100% + 5px);width:min(16rem,100vw - 34px);max-height:calc(100dvh - 112px);overflow:auto;padding:7px;background-color:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 28px #0e20181a}
+.chapter-list a{display:flex;gap:15px;align-items:center;padding:8px 12px;min-height:44px;border-radius:4px;color:var(--ink);text-decoration:none}
+.chapter-list a[aria-current]{background:color-mix(in srgb,var(--brass) 10%,transparent);font-weight:600}
+.chapter-list a:hover,.chapter-list a:focus-visible{color:var(--blue);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--brass)}
+@media(prefers-reduced-motion:no-preference){
+  .folio span{transition:transform .26s cubic-bezier(.22,.75,.3,1)}
+  .chapter-picker[open] .chapter-list{animation:chapter-open .16s ease-out}
+  @keyframes chapter-open{from{opacity:0;translate:0 -4px}}
+}
+@media(max-width:60em){
+  .chapter-caption{display:none}
+  .site-header .shell{column-gap:14px}
+}
+@media(max-width:38em){
+  .site-header .shell{display:grid;grid-template-columns:1fr auto auto;gap:0 12px;padding-top:4px}
+  .header-actions{display:contents}
+  .brand{grid-area:1/1;font-size:.9rem}
+  .chapter-picker{grid-area:1/2;position:static}
+  .theme-toggle{grid-area:1/3}
+  .nav{grid-area:2/1/3/-1;justify-content:center;gap:28px}
+  .nav a{padding:7px 0 10px}
+  .chapter-list{left:auto;right:17px;top:100%}
+}
+</style>
+<style id="signature-ink">
+.site-footer .shell{align-items:flex-end}
+.footer-author{min-width:0}
+.sign-off{display:block;width:min(206px,76vw);height:auto;overflow:visible;color:#204842;pointer-events:none;margin:4px 0 9px}
+[data-theme=night] .sign-off{color:#c2e0d0}
+[data-theme=night] .sign-swish{stroke:#d5ae6a}
+.sign-pen{filter:drop-shadow(2px 3px 2px #10191435)}
+@media screen and (prefers-reduced-motion:no-preference){.sign-off.waiting .sign-ink{visibility:hidden}}
+@media print,(prefers-reduced-motion:reduce){
+  .sign-ink path{visibility:visible;stroke-dasharray:none}
+  .sign-pen{display:none}
+}
+</style>
+<style id="portfolio-ink">
+/* The changing line and its sketch occupy a stable space. */
+.hero h1{max-width:none;min-height:0;margin-bottom:12px}
+.hero>div:first-child{min-width:0}
+.phrase-slot{display:grid;overflow-wrap:anywhere}
+.phrase-slot::before,.phrase-slot .typed{grid-area:1/1}
+.phrase-slot::before{content:"test hypotheses.";visibility:hidden;padding-right:6px}
+.hero-sketch{display:block;width:min(100%,clamp(246px,23vw,320px));height:auto;margin:0 0 21px;color:var(--blue);pointer-events:none}
+.hero-sketch .guide{opacity:.33;stroke-width:1.2}
+.hero-sketch .fault{color:var(--accent);stroke:currentColor}
+#tail-ink path{stroke:var(--pen)}
+.hero-sketch .ink-nodes,.hero-sketch .paper-fill{fill:var(--paper)}
+.hero-sketch :is(.echo,.sketch){opacity:0}
+.hero-sketch .shown{opacity:1}
+.hero-sketch,.work{--pen:#a17535}
+[data-theme=night] :is(.hero-sketch,.work){--pen:#d8b77e}
+.hero-sketch .brass-ink{color:var(--pen);stroke:currentColor}
+.hero-sketch .echo{transform-origin:236px 32px}
+
+/* Two stops on one line, aligned to the date baselines. */
+.work-row{--row-accent:#34638a;--pin-y:calc(34px + .685rem);position:relative;scroll-margin-top:104px}
+#stm-experience{--pin-y:calc(15px + .685rem)}
+#research-experience{--row-accent:#35715a}
+[data-theme=night] #stm-experience{--row-accent:#a5c8dc}
+[data-theme=night] #research-experience{--row-accent:#abd0b2}
+.work-date{padding-left:32px;min-width:0;overflow-wrap:anywhere}
+.work-date::before,.work-date::after{content:"";position:absolute;left:10px;top:var(--pin-y);transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
+.work-date::before{z-index:1;width:13px;height:13px;background:var(--paper);border:1px solid var(--pen);box-shadow:0 0 0 3px var(--paper)}
+.work-date::after{z-index:2;width:7px;height:7px;background:var(--row-accent)}
+.work-spine{position:absolute;left:9px;width:2px;top:var(--pin-y);bottom:calc(-35px - .685rem);background:var(--line);pointer-events:none}
+.work-spine::before{content:"";display:block;height:100%;transform:scaleY(var(--progress,1));transform-origin:top;background:var(--pen)}
+.work-time{font-variant-numeric:tabular-nums;color:var(--row-accent)}
+.work-row>div:last-child{min-width:0}
+.work-row strong{font-weight:600;color:var(--ink)}
+@media(max-width:760px){
+  .work-row{padding-left:28px}
+  .work-date{padding-left:0}
+  .work-date::before,.work-date::after{left:8px}
+  .work-spine{left:7px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .hero-sketch .sketch{transition:opacity .3s ease}
+  .hero-sketch .shown .trace{stroke-dasharray:1;animation:pen-trace 1s cubic-bezier(.32,.05,.3,1) both}
+  .hero-sketch .shown .arrive{animation:ink-land .32s .82s both}
+  .hero-sketch .shown .echo{animation:ink-echo .65s .94s both}
+  .work-row.pending .work-time{color:var(--muted)}
+  .work-row.pending .work-date::after{background:var(--line)}
+  .work-time,.work-date::after{transition:color .35s,background-color .35s}
+  .work-row.reached .work-date::before{animation:station-settle .8s ease-out}
+  @keyframes pen-trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+  @keyframes ink-land{from{opacity:0}to{opacity:1}}
+  @keyframes ink-echo{from{opacity:.6;transform:scale(1)}to{opacity:0;transform:scale(1.8)}}
+  @keyframes station-settle{0%{box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--row-accent)}100%{box-shadow:0 0 0 3px var(--paper),0 0 0 11px transparent}}
+}
+@media print{.work-spine::before{transform:none}}
+</style>
 </head>
 <body data-view="home">
 <a class="skip-link" href="#main-content">Skip to content</a>
-<header class="site-header"><div class="shell"><a class="brand" href="#home">Neo Wei Young</a><div class="header-actions"><nav class="nav" aria-label="Primary navigation"><a href="#home" data-tab="home" aria-current="page">Home</a><a href="#projects" data-tab="projects">Personal projects</a></nav><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Enable night reading theme" aria-pressed="false"><svg viewBox="0 0 24 28" fill="none" aria-hidden="true"><path class="lamp-glow" d="M4 14L1 25H23L20 14" fill="#e9bb78" opacity=".22"/><path d="M7 3H17L21 14H3L7 3Z M12 14V24 M6 25H18 M18 15V19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="theme-label">Reading light</span></button></div></div></header>
+<header class="site-header"><div class="shell"><a class="brand" href="#home">Neo Wei Young</a><details class="chapter-picker">
+  <summary aria-label="Jump to chapter: Introduction">
+    <span class="folio" aria-hidden="true"><span>00
+01
+02
+03
+04</span></span>
+    <span class="chapter-caption">Introduction</span>
+  </summary>
+  <nav class="chapter-list" aria-label="Homepage chapters">
+    <a href="#home" aria-current="location"><span>00</span>Introduction</a>
+    <a href="#experience"><span>01</span>Experience</a>
+    <a href="#rca"><span>02</span>A system in action</a>
+    <a href="#learning-railway"><span>03</span>Learning</a>
+    <a href="#beyond-work"><span>04</span>Beyond work</a>
+  </nav>
+</details>
+<div class="header-actions"><nav class="nav" aria-label="Primary navigation"><a href="#home" data-tab="home" aria-current="page">Home</a><a href="#projects" data-tab="projects">Personal projects</a></nav><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Enable night reading theme" aria-pressed="false"><svg viewBox="0 0 24 28" fill="none" aria-hidden="true"><path class="lamp-glow" d="M4 14L1 25H23L20 14" fill="#e9bb78" opacity=".22"/><path d="M7 3H17L21 14H3L7 3Z M12 14V24 M6 25H18 M18 15V19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="theme-label">Reading light</span></button></div></div></header>
 <main id="main-content" tabindex="-1">
 <div class="summary-view" id="work-summary" role="region" aria-labelledby="work-summary-title">
 <div class="shell work-brief">
@@ -1005,7 +1176,45 @@ html.work-transitioning{scroll-behavior:auto!important}
 </div>
 <div class="home-view">
 <div class="shell">
-<section class="hero" id="home"><div><h1 aria-label="I build systems that trace failures, test hypotheses, and guide decisions.">I build systems that <span class="typed" id="typed-phrase" aria-hidden="true">trace failures.</span></h1><p class="hero-copy">I’m Wei Young, a Year 3 Business Analytics student at NUS. I work across AI engineering, data science and research, and I enjoy tracing a messy problem until the evidence makes sense. Away from the screen, you’ll usually find me reading fantasy or science fiction.</p><div class="inline-links"><a class="work-summary-link" href="#work-summary">Work at a glance <span aria-hidden="true">↗</span></a><span class="magnet-field" id="contact-field"><a class="contact-button" id="contact-button" href="mailto:weiyoung.27@gmail.com">Get in touch <span aria-hidden="true">↗</span></a></span></div></div>
+<section class="hero" id="home"><div><h1 aria-label="I build systems that trace failures, test hypotheses, and guide decisions.">I build systems that <span class="phrase-slot"><span class="typed" id="typed-phrase" aria-hidden="true">trace failures.</span></span></h1><svg class="hero-sketch" viewBox="0 0 310 62" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="tail-ink" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <path d="M0 0V5" stroke="currentColor" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <g class="sketch shown">
+    <path class="guide" d="M9 32H301" stroke-dasharray="2 5"/>
+    <path class="guide" d="M72 13v38m86-38v38m78-38v38" stroke-dasharray="1 5"/>
+    <path class="trace" pathLength="1" d="M9 32H32L38 26L44 40L51 12L57 32H105Q113 32 118 24L124 15Q128 9 136 9H168Q176 9 181 17L186 25Q191 32 200 32H236"/>
+    <g class="ink-nodes"><circle cx="9" cy="32" r="3"/><circle cx="72" cy="32" r="4"/><circle cx="158" cy="9" r="4"/></g>
+    <path class="guide" d="M247 32H301" stroke-dasharray="3 5"/>
+    <circle class="guide" cx="301" cy="32" r="3"/>
+    <g class="fault arrive">
+      <circle cx="236" cy="32" r="9" class="paper-fill"/>
+      <path d="M233 29l6 6m0-6-6 6" stroke-width="2"/>
+      <circle class="echo" cx="236" cy="32" r="10"/>
+    </g>
+  </g>
+  <g class="sketch">
+    <path class="guide" d="M6 51H304M155 5V54M54 49v5m50-5v5m102-5v5m50-5v5"/>
+    <g class="arrive brass-ink">
+      <path fill="url(#tail-ink)" stroke="none" d="M9 50C42 50 65 49 88 40V50ZM222 40C245 49 268 50 301 50H222Z"/>
+      <path d="M88 52V29M222 52V29" stroke-dasharray="2 4"/>
+    </g>
+    <path class="trace" pathLength="1" d="M9 50C42 50 65 49 88 40C116 29 128 7 155 7S194 29 222 40C245 49 268 50 301 50"/>
+    <circle class="ink-nodes" cx="155" cy="7" r="3"/>
+  </g>
+  <g class="sketch">
+    <g class="guide">
+      <path d="M9 31H48C72 31 70 12 94 12H131M48 31C72 31 70 50 94 50H131M131 12H172C194 12 194 31 218 31H252M131 50H172C194 50 194 31 218 31M131 50H252M131 12H295"/>
+      <circle cx="131" cy="50" r="4"/><circle cx="252" cy="31" r="4"/><circle cx="252" cy="50" r="4"/>
+    </g>
+    <path class="trace brass-ink" pathLength="1" d="M9 31H48C72 31 70 12 94 12H295" stroke-width="2.2"/>
+    <g class="ink-nodes"><circle cx="9" cy="31" r="3"/><path d="M48 25l6 6-6 6-6-6Z"/><circle cx="131" cy="12" r="4"/></g>
+    <g class="arrive brass-ink"><circle cx="295" cy="12" r="9" class="paper-fill"/><path d="M291 12l3 3 5-6" stroke-width="2"/></g>
+  </g>
+</svg>
+<p class="hero-copy">I’m Wei Young, a Year 3 Business Analytics student at NUS. I work across AI engineering, data science and research, and I enjoy tracing a messy problem until the evidence makes sense. Away from the screen, you’ll usually find me reading fantasy or science fiction.</p><div class="inline-links"><a class="work-summary-link" href="#work-summary">Work at a glance <span aria-hidden="true">↗</span></a><span class="magnet-field" id="contact-field"><a class="contact-button" id="contact-button" href="mailto:weiyoung.27@gmail.com">Get in touch <span aria-hidden="true">↗</span></a></span></div></div>
 <aside class="hero-index" id="hero-index" aria-labelledby="hero-index-title">
   <header class="hero-index-head"><h2 class="hero-index-title" id="hero-index-title">Where I’ve worked</h2><span class="hero-index-location">Singapore</span></header>
   <a class="hero-index-row" href="#stm-experience" data-index-entry>
@@ -1024,8 +1233,8 @@ html.work-transitioning{scroll-behavior:auto!important}
   </footer>
 </aside></section>
 <section class="work" id="experience"><header class="chapter-heading" data-chapter-enter><p class="chapter-kicker"><span class="chapter-number">01</span><span>Experience</span></p><h2>Work, in practice.</h2><span class="chapter-rule" aria-hidden="true"></span></header>
-<article class="work-row" id="stm-experience"><div class="work-date">Jun – Dec 2026<span class="duration">6 months</span>STMicroelectronics</div><div><h3>MLOps Intern</h3><p class="work-place">Singapore</p><ul><li>Built an approval-gated RCA copilot that proposes causes, checks live evidence with approved diagnostic tools, and keeps remediation behind engineer review.</li><li>Automated Airflow alert monitoring and ticket creation, reducing manual monitoring by roughly two hours per week.</li><li>Developed a Vue.js, Node.js and MariaDB platform for multi-million-dollar project tracking, with automated monthly KPI snapshots and Spotfire synchronization.</li></ul></div></article>
-<article class="work-row" id="research-experience"><div class="work-date">Mar 2026 – Present<span class="duration" id="research-duration">Since Mar 2026</span>NUS Medicine</div><div><h3>Research Data Analytics Assistant</h3><p class="work-place">Yong Loo Lin School of Medicine · Singapore</p><p class="research-supervisor">Faculty supervision: <a href="https://medicine.nus.edu.sg/nursing/our-people/our-faculty/assistant-professors/dong-yanhong-catherine/" target="_blank" rel="noopener noreferrer">Assistant Professor Dong Yanhong (Catherine)<span class="ll-sr-only"> (opens in a new tab)</span></a><span class="research-reporting">Day-to-day reporting: <span class="research-reporting-name">Xiang Cong Tham</span></span><span class="research-affiliation">Alice Lee Centre for Nursing Studies</span></p><ul><li>Studied associations between biomarkers and cognition in patients with heart failure using age- and education-adjusted analyses.</li><li>Built a Python pipeline for 117 partial Spearman correlations and optimized a 1,000-iteration label-permutation test with NumPy.</li><li>Applied Bonferroni correction to account for multiple comparisons.</li></ul></div></article></section>
+<article class="work-row" id="stm-experience"><div class="work-date"><span class="work-spine" aria-hidden="true"></span><span class="work-time">Jun – Dec 2026</span><span class="duration">6 months</span>STMicroelectronics</div><div><h3>MLOps Intern</h3><p class="work-place">Singapore</p><ul><li>Built an approval-gated RCA copilot that proposes causes, checks live evidence with approved diagnostic tools, and keeps remediation behind engineer review.</li><li>Automated Airflow alert monitoring and ticket creation, reducing manual monitoring by roughly <strong>two hours per week</strong>.</li><li>Developed a Vue.js, Node.js and MariaDB platform for <strong>multi-million-dollar</strong> project tracking, with automated monthly KPI snapshots and Spotfire synchronization.</li></ul></div></article>
+<article class="work-row" id="research-experience"><div class="work-date"><span class="work-time">Mar 2026 – Present</span><span class="duration" id="research-duration">Since Mar 2026</span>NUS Medicine</div><div><h3>Research Data Analytics Assistant</h3><p class="work-place">Yong Loo Lin School of Medicine · Singapore</p><p class="research-supervisor">Faculty supervision: <a href="https://medicine.nus.edu.sg/nursing/our-people/our-faculty/assistant-professors/dong-yanhong-catherine/" target="_blank" rel="noopener noreferrer">Assistant Professor Dong Yanhong (Catherine)<span class="ll-sr-only"> (opens in a new tab)</span></a><span class="research-reporting">Day-to-day reporting: <span class="research-reporting-name">Xiang Cong Tham</span></span><span class="research-affiliation">Alice Lee Centre for Nursing Studies</span></p><ul><li>Studied associations between biomarkers and cognition in patients with heart failure using age- and education-adjusted analyses.</li><li>Built a Python pipeline for <strong>117</strong> partial Spearman correlations and optimized a <strong>1,000</strong>-iteration label-permutation test with NumPy.</li><li>Applied Bonferroni correction to account for multiple comparisons.</li></ul></div></article></section>
 </div>
 <section class="rca-section" id="rca"><div class="shell"><header class="chapter-heading" data-chapter-enter><p class="chapter-kicker"><span class="chapter-number">02</span><span>A system in action</span></p><h2>An incident, followed from alert to action.</h2><span class="chapter-rule" aria-hidden="true"></span></header><p class="rca-lead">A simplified, fictional example based on the approval-gated RCA workflow I built at STMicroelectronics. The sequence runs on its own. Select a stage to pause and inspect its evidence, or try a different outcome.</p><div class="rca-picker"><label for="incident-scenario">What does the live check find?</label><select id="incident-scenario"><option value="stopped">Worker service stopped</option><option value="recovered">Already recovered</option><option value="inconclusive">Evidence inconclusive</option></select><small>Fictional evidence · no live systems or commands</small></div><div class="story"><div class="incident" id="incident" data-state="alert"><div class="incident-overview"><p class="incident-label">Illustrative incident · DEMO-042</p><p class="incident-title">A worker stops responding.</p><p class="incident-status" id="incident-status">Alert raised</p><p class="incident-detail" id="incident-detail">An SSH probe times out. The symptom becomes an incident; its cause is not yet established.</p><div class="story-controls"><button type="button" id="story-pause" aria-label="Pause incident animation">Pause</button><button type="button" id="story-replay" aria-label="Replay incident animation">Replay</button></div></div>
 <section class="rca-inline-evidence" id="rca-evidence" aria-labelledby="inline-evidence-title"><div class="rca-evidence-heading"><h3 id="inline-evidence-title">Stage evidence</h3><span id="evidence-stage-count">01 / 06</span></div><p class="rca-evidence-source" id="evidence-source">Monitoring probe</p><dl id="evidence-summary"><div><dt>Signal</dt><dd>SSH_CONNECT_FAIL</dd></div><div><dt>Target</dt><dd>pipeline-worker</dd></div><div><dt>Cause</dt><dd>not established</dd></div></dl><p class="rca-evidence-rule"><svg viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="2" y="7" width="10" height="7" rx="1.5"/><path d="M4 7V4a3 3 0 0 1 6 0v3"/></svg><span id="evidence-rule">Diagnosis only · no changes authorised</span></p><button class="rca-evidence-open" id="evidence-inspect" type="button" aria-haspopup="dialog" aria-controls="rca-record-dialog">Inspect full record <span aria-hidden="true">{ }</span></button></section></div><div class="steps-wrap"><span class="flow-fill" aria-hidden="true"></span><span class="flow-dot" aria-hidden="true"></span><ol class="steps" id="story-steps">
@@ -1092,7 +1301,7 @@ html.work-transitioning{scroll-behavior:auto!important}
 </section>
 <script type="application/json" id="learning-data">{"routes": [{"id": "A", "title": "Statistics & analytics", "summary": "From mathematical foundations to statistical evidence."}, {"id": "B", "title": "Software & systems", "summary": "From a first program to building applications."}, {"id": "C", "title": "Business & finance", "summary": "Markets, digital platforms and financial decisions."}, {"id": "D", "title": "Communication & responsibility", "summary": "Explaining ideas and considering their consequences."}, {"id": "E", "title": "People & perspectives", "summary": "Society, health, philosophy and the stories we tell."}], "terms": [{"id": "Y1S1", "title": "Year 1 · Semester 1", "date": "AY 2024/25"}, {"id": "Y1S2", "title": "Year 1 · Semester 2", "date": "AY 2024/25"}, {"id": "SUMMER", "title": "The summer in between", "date": "Summer 2025"}, {"id": "Y2S1", "title": "Year 2 · Semester 1", "date": "AY 2025/26"}, {"id": "Y2S2", "title": "Year 2 · Semester 2", "date": "AY 2025/26"}], "modules": [{"code": "BT1101", "title": "Introduction to Business Analytics", "short": "Business analytics", "route": "A", "term": "Y1S1", "description": "How data and analytical models can help an organisation make decisions. The emphasis is on interpreting evidence in a business context.", "tags": ["Data analysis", "Analytical models", "Decision-making"], "source": "https://chs.nus.edu.sg/programmes/common-curriculum/data-literacy/", "sourceLabel": "NUS course overview", "bridge": "", "bridgeNote": "", "note": ""}, {"code": "MA1522", "title": "Linear Algebra for Computing", "short": "Linear algebra", "route": "A", "term": "Y1S1", "description": "The linear algebra foundations behind computing: a mathematical language for working with quantities together.", "tags": ["Mathematics", "Linear algebra", "Computing foundations"], "source": "https://www.math.nus.edu.sg/courses-offered-in-ay2024-2025/", "sourceLabel": "NUS course listing", "bridge": "", "bridgeNote": "", "note": ""}, {"code": "MA1521", "title": "Calculus for Computing", "short": "Calculus", "route": "A", "term": "Y1S2", "description": "Calculus as a foundation for reasoning about changing quantities. It supplies mathematical ideas that support later work in computing and analytics.", "tags": ["Mathematics", "Calculus", "Rates of change"], "source": "https://www.math.nus.edu.sg/courses-offered-in-ay2024-2025/", "sourceLabel": "NUS course listing", "bridge": "", "bridgeNote": "", "note": ""}, {"code": "BT2102", "title": "Data Management and Visualisation", "short": "Data & visualisation", "route": "A", "term": "Y1S2", "description": "How to organise data in databases and communicate it through useful visualisations. It brings together the structure behind a dataset and the way people interpret it.", "tags": ["Database design", "Data management", "Visualisation"], "source": "https://nusmods.com/modules/BT2102/data-management-and-visualisation", "sourceLabel": "NUSMods course overview", "bridge": "B", "bridgeNote": "Organising data connects analytical work with the software systems that store and serve it.", "note": ""}, {"code": "BT2101", "title": "Econometrics Modeling for Business Analytics", "short": "Econometrics", "route": "A", "term": "Y2S1", "description": "Using regression and econometric reasoning to study relationships in data, including causal questions. Interpreting a model also means examining the assumptions behind it.", "tags": ["Regression", "Econometrics", "Statistical inference"], "source": "https://freddylim.me/BT2101%20syllabus.pdf", "sourceLabel": "Instructor course overview", "bridge": "", "bridgeNote": "", "note": ""}, {"code": "ST2334", "title": "Probability and Statistics", "short": "Probability & statistics", "route": "A", "term": "Y2S1", "description": "A foundation for reasoning under uncertainty: probability, random variables, estimation and hypothesis testing.", "tags": ["Probability", "Estimation", "Hypothesis testing"], "source": "https://nusmods.com/modules/ST2334", "sourceLabel": "NUSMods course overview", "bridge": "", "bridgeNote": "", "note": ""}, {"code": "CS1010A", "title": "Programming Methodology", "short": "Programming", "route": "B", "term": "Y1S1", "description": "Turning a problem into a sequence of steps a computer can execute. Foundational programming and problem-solving using Python.", "tags": ["Python", "Programming", "Problem-solving"], "source": "https://www.comp.nus.edu.sg/wp-content/uploads/2023/10/SOC_UG_FAQs_230710.pdf", "sourceLabel": "NUS undergraduate guide", "bridge": "", "bridgeNote": "", "note": ""}, {"code": "CS2030", "title": "Programming Methodology II", "short": "Program design", "route": "B", "term": "Y1S2", "description": "How to structure programs using object-oriented and functional programming. The focus moves from individual instructions to organising software clearly.", "tags": ["Object-oriented programming", "Functional programming", "Abstraction"], "source": "https://nusmods.com/archive/CS2030/2025-2026/programming-methodology-ii", "sourceLabel": "NUSMods course overview", "bridge": "", "bridgeNote": "", "note": ""}, {"code": "CP2106", "title": "Independent Software Development Project (Orbital)", "short": "Orbital", "route": "B", "term": "SUMMER", "description": "A self-directed software development project completed during the summer holiday, with review and presentation milestones along the way.", "tags": ["Software development", "Project planning", "Independent learning"], "source": "https://www.comp.nus.edu.sg/orbital/", "sourceLabel": "NUS Orbital overview", "bridge": "", "bridgeNote": "", "note": "Completed in summer 2025; completion was recorded in AY 2025/26 Semester 1."}, {"code": "CS2040", "title": "Data Structures and Algorithms", "short": "Data structures", "route": "B", "term": "Y2S1", "description": "Choosing ways to organise data and algorithms to process it efficiently. Topics include data structures, searching, sorting and computational efficiency.", "tags": ["Data structures", "Algorithms", "Efficiency"], "source": "https://www.comp.nus.edu.sg/~stevenha/cs2040.html", "sourceLabel": "NUS instructor course page", "bridge": "", "bridgeNote": "", "note": ""}, {"code": "BT3103", "title": "Application Systems Development for Business Analytics", "short": "Application development", "route": "B", "term": "Y2S2", "description": "Developing web applications that address business and analytics needs. It connects software development with a usable application.", "tags": ["Web applications", "Software development", "Business requirements"], "source": "https://nus.edu.sg/admissions/shape-your-future/2025/computing", "sourceLabel": "NUS course context", "bridge": "", "bridgeNote": "", "note": ""}, {"code": "IS2218", "title": "Digital Platforms for Business", "short": "Digital platforms", "route": "C", "term": "Y1S2", "description": "How digital platform businesses create value. Uses ideas from marketing, finance and operations to understand their business models.", "tags": ["Platform business models", "Marketing", "Operations"], "source": "https://www.comp.nus.edu.sg/cug/soc-22-23/", "sourceLabel": "NUS course overview", "bridge": "", "bridgeNote": "", "note": ""}, {"code": "CFG1003", "title": "Financial Wellbeing—Introduction", "short": "Financial wellbeing", "route": "C", "term": "Y1S2", "description": "An introduction to personal financial wellbeing and thinking about everyday financial decisions.", "tags": ["Personal finance", "Financial wellbeing", "Decision-making"], "source": "https://www.nus.edu.sg/cfg/students/career-ready/life-skills/financial-readiness", "sourceLabel": "NUS financial readiness", "bridge": "", "bridgeNote": "", "note": "Title shown as studied. The current NUS financial readiness offering has since changed."}, {"code": "CFG1004", "title": "Financial Wellbeing—Art and Science of Investing", "short": "Investing", "route": "C", "term": "Y1S2", "description": "An introduction to personal investing and financial decision-making, as part of the financial wellbeing programme.", "tags": ["Investing", "Personal finance", "Financial decisions"], "source": "https://www.nus.edu.sg/cfg/students/career-ready/life-skills/financial-readiness", "sourceLabel": "NUS financial readiness", "bridge": "", "bridgeNote": "", "note": "Title shown as studied. The current NUS financial readiness offering has since changed."}, {"code": "EC1101E", "title": "Introduction to Economic Analysis", "short": "Economic analysis", "route": "C", "term": "Y2S1", "description": "An introduction to economic reasoning about markets and decisions. Provides context for understanding choices made by people and organisations.", "tags": ["Economics", "Markets", "Decision-making"], "source": "https://fass.nus.edu.sg/ecs/courses-for-undergraduate-2025-2026/", "sourceLabel": "NUS course listing", "bridge": "", "bridgeNote": "", "note": ""}, {"code": "IS2238", "title": "Economics of IT and AI", "short": "Economics of IT & AI", "route": "C", "term": "Y2S2", "description": "An economic lens on IT and AI: incentives, network effects, pricing and their business and societal impacts.", "tags": ["AI economics", "Network effects", "Incentives"], "source": "https://www.comp.nus.edu.sg/cug/soc-22-23/", "sourceLabel": "NUS course overview", "bridge": "", "bridgeNote": "", "note": ""}, {"code": "BT4016", "title": "Risk Analytics for Financial Services", "short": "Financial risk", "route": "C", "term": "Y2S2", "description": "Quantifying financial risks, including interest-rate, market, derivatives and credit risk. Connects analytical models to financial decisions.", "tags": ["Risk modelling", "Market risk", "Credit risk"], "source": "https://freddylim.me/BT4016%20syllabus.pdf", "sourceLabel": "Instructor course overview", "bridge": "A", "bridgeNote": "Statistical models and quantitative reasoning help describe financial uncertainty.", "note": ""}, {"code": "IS4303", "title": "IT-Mediated Financial Solutions and Platforms", "short": "Financial technology", "route": "C", "term": "Y2S2", "description": "Technology-mediated platforms and solutions in financial services. Explores the meeting point between digital platforms and finance.", "tags": ["Financial technology", "Digital platforms", "Financial services"], "source": "https://www.comp.nus.edu.sg/programmes/ug/ba/curr/", "sourceLabel": "NUS curriculum listing", "bridge": "", "bridgeNote": "", "note": ""}, {"code": "IS1108", "title": "Digital Ethics and Data Privacy", "short": "Ethics & privacy", "route": "D", "term": "Y1S1", "description": "Ethical responsibilities and privacy considerations in digital systems. A foundation for thinking about the effects of collecting, using and sharing data.", "tags": ["Digital ethics", "Data privacy", "Responsibility"], "source": "https://www.comp.nus.edu.sg/cug/per-cohort/ba/ba-24-25/", "sourceLabel": "NUS cohort curriculum", "bridge": "B", "bridgeNote": "Building a digital system includes considering the responsibilities that come with handling data.", "note": ""}, {"code": "CFG1002", "title": "Career Catalyst", "short": "Career preparation", "route": "D", "term": "Y1S1", "description": "Career exploration and preparation for entering the workplace, including thinking through professional goals and opportunities.", "tags": ["Career exploration", "Professional development", "Workplace preparation"], "source": "https://www.nus.edu.sg/cfg/students/career-ready/career-skills/career-catalyst", "sourceLabel": "NUS course overview", "bridge": "", "bridgeNote": "", "note": ""}, {"code": "IS2101", "title": "Business and Technical Communication", "short": "Technical communication", "route": "D", "term": "Y1S2", "description": "Writing proposals and presenting technical ideas to professional audiences. Focuses on clear written, spoken and interpersonal communication.", "tags": ["Professional writing", "Presentations", "Audience awareness"], "source": "https://www.nus.edu.sg/celc/undergraduate-courses/is2101-business-and-technical-communication/", "sourceLabel": "NUS course overview", "bridge": "", "bridgeNote": "", "note": ""}, {"code": "IS3103", "title": "Digital Transformation and Leadership Communication", "short": "Transformation & leadership", "route": "D", "term": "Y2S2", "description": "Aligning technology with business goals and communicating organisational change. Explores how leaders explain ideas and work with stakeholders.", "tags": ["Digital transformation", "Stakeholder communication", "Leadership"], "source": "https://www.nus.edu.sg/celc/undergraduate-courses/is3103-information-systems-leadership-and-communication-embedded/", "sourceLabel": "NUS course overview", "bridge": "C", "bridgeNote": "Business transformation depends on explaining the purpose of a change and engaging the people affected.", "note": ""}, {"code": "GEX1011", "title": "Science Fiction and Philosophy", "short": "Science fiction", "route": "E", "term": "Y1S1", "description": "Using science fiction to explore philosophical questions about reality, knowledge, the mind and ethics. A meeting point for speculative stories and careful reasoning.", "tags": ["Science fiction", "Philosophy", "Critical thinking"], "source": "https://fass.nus.edu.sg/philo/overview-of-all-courses/", "sourceLabel": "NUS course overview", "bridge": "", "bridgeNote": "", "note": ""}, {"code": "GESS1004", "title": "Singapore and India: Emerging Relations", "short": "Singapore & India", "route": "E", "term": "Y1S2", "description": "Examining Singapore–India economic relations, regional connections and policy context.", "tags": ["International relations", "Regional economies", "Policy context"], "source": "https://fass.nus.edu.sg/sas/course-description/", "sourceLabel": "NUS course overview", "bridge": "", "bridgeNote": "", "note": ""}, {"code": "GEC1028", "title": "Luck", "short": "Luck", "route": "E", "term": "Y2S1", "description": "Exploring how chance shapes events and human lives across different domains. An interdisciplinary look at uncertainty and how we understand it.", "tags": ["Chance", "Interdisciplinary thinking", "Perspectives"], "source": "https://uceap.universityofcalifornia.edu/print/pdf/node/36696", "sourceLabel": "Institutional course overview", "bridge": "", "bridgeNote": "", "note": ""}, {"code": "SC1101E", "title": "Making Sense of Society", "short": "Society", "route": "E", "term": "Y2S1", "description": "Understanding social institutions, inequality, culture and everyday life through sociology.", "tags": ["Sociology", "Social institutions", "Culture"], "source": "https://inetapps.nus.edu.sg/SACS/LifeLongLearning/CourseDetails/SC1101E/", "sourceLabel": "NUS course overview", "bridge": "", "bridgeNote": "", "note": ""}, {"code": "NUR1113A", "title": "Healthy Ageing and Well-being", "short": "Healthy ageing", "route": "E", "term": "Y2S2", "description": "Understanding the physical, psychological and social dimensions of healthy ageing and well-being.", "tags": ["Healthy ageing", "Well-being", "Social context"], "source": "https://www.comp.nus.edu.sg/cug/soc-22-23/", "sourceLabel": "NUS course overview", "bridge": "", "bridgeNote": "", "note": ""}]}</script>
 
-<section class="closing" id="skills"><div><h2>Methods and tools.</h2><p>NUS Bachelor of Science in Business Analytics (Honours), Financial Analytics specialisation. Graduating May 2028.</p><a class="text-link" href="#projects">Explore personal projects ↗</a></div><ul class="skill-list"><li><strong>Data &amp; ML</strong><span>Python, Pandas, NumPy, SciPy, scikit-learn, XGBoost, MLflow, R</span></li><li><strong>Systems</strong><span>SQL, Airflow, Linux, REST APIs, Databricks, MySQL, MariaDB</span></li><li><strong>Products &amp; BI</strong><span>Vue.js, Node.js, Django, Tableau, Power BI, Spotfire</span></li></ul><div class="skill-evidence"><div><h3>Where I used them.</h3><p>Follow a method to the work behind it.</p></div><div class="skill-links"><a href="#research-experience"><span>Python · NumPy · SciPy<small>Hypothesis testing and research</small></span><span aria-hidden="true">↗</span></a><a href="#rca"><span>ReAct · SQL · SSH<small>Incident diagnostics and verification</small></span><span aria-hidden="true">↗</span></a><a href="#semiconductor-project"><span>Ridge · Grouped validation<small>Predicting wafer etch depth</small></span><span aria-hidden="true">↗</span></a><a href="#stm-experience"><span>Airflow · Vue.js · Node.js<small>Automation and operational products</small></span><span aria-hidden="true">↗</span></a></div></div></section><section class="personal-note" aria-labelledby="books-title"><div class="chapter-heading" data-chapter-enter><p class="chapter-kicker"><span class="chapter-number">04</span><span>Beyond work</span></p><h2 id="books-title">On the bookshelf.</h2><p class="note-intro">One line from a book I keep coming back to.</p><span class="chapter-rule" aria-hidden="true"></span></div><figure><blockquote id="book-quote">“It never occurred to me that our lives, until then so closely interwoven, could unravel and separate over a thing like that. But the fact was, I suppose, there were powerful tides tugging us apart by then, and it only needed something like that to finish the task. If we'd understood that back then-who knows?-maybe we'd have kept a tighter hold of one another.”</blockquote><figcaption>Kazuo Ishiguro, <cite>Never Let Me Go</cite></figcaption><canvas class="quote-canvas" id="quote-canvas" aria-hidden="true"></canvas></figure></section></div>
+<section class="closing" id="skills"><div><h2>Methods and tools.</h2><p>NUS Bachelor of Science in Business Analytics (Honours), Financial Analytics specialisation. Graduating May 2028.</p><a class="text-link" href="#projects">Explore personal projects ↗</a></div><ul class="skill-list"><li><strong>Data &amp; ML</strong><span>Python, Pandas, NumPy, SciPy, scikit-learn, XGBoost, MLflow, R</span></li><li><strong>Systems</strong><span>SQL, Airflow, Linux, REST APIs, Databricks, MySQL, MariaDB</span></li><li><strong>Products &amp; BI</strong><span>Vue.js, Node.js, Django, Tableau, Power BI, Spotfire</span></li></ul><div class="skill-evidence"><div><h3>Where I used them.</h3><p>Follow a method to the work behind it.</p></div><div class="skill-links"><a href="#research-experience"><span>Python · NumPy · SciPy<small>Hypothesis testing and research</small></span><span aria-hidden="true">↗</span></a><a href="#rca"><span>ReAct · SQL · SSH<small>Incident diagnostics and verification</small></span><span aria-hidden="true">↗</span></a><a href="#semiconductor-project"><span>Ridge · Grouped validation<small>Predicting wafer etch depth</small></span><span aria-hidden="true">↗</span></a><a href="#stm-experience"><span>Airflow · Vue.js · Node.js<small>Automation and operational products</small></span><span aria-hidden="true">↗</span></a></div></div></section><section id="beyond-work" class="personal-note" aria-labelledby="books-title"><div class="chapter-heading" data-chapter-enter><p class="chapter-kicker"><span class="chapter-number">04</span><span>Beyond work</span></p><h2 id="books-title">On the bookshelf.</h2><p class="note-intro">One line from a book I keep coming back to.</p><span class="chapter-rule" aria-hidden="true"></span></div><figure><blockquote id="book-quote">“It never occurred to me that our lives, until then so closely interwoven, could unravel and separate over a thing like that. But the fact was, I suppose, there were powerful tides tugging us apart by then, and it only needed something like that to finish the task. If we'd understood that back then-who knows?-maybe we'd have kept a tighter hold of one another.”</blockquote><figcaption>Kazuo Ishiguro, <cite>Never Let Me Go</cite></figcaption><canvas class="quote-canvas" id="quote-canvas" aria-hidden="true"></canvas></figure></section></div>
 </div>
 <div class="projects-view" id="projects"><div class="shell"><h1>Personal projects.</h1><p class="intro">Experiments in semiconductor data and race strategy. Each case explains the method alongside what its results can and cannot say.</p>
 <div class="project-gallery" id="project-gallery"><a class="project-preview" href="#semiconductor-project"><div class="preview-art" aria-hidden="true"><svg viewBox="0 0 480 145"><defs><clipPath id="wafer-clip"><circle cx="240" cy="72" r="58"/></clipPath></defs><g fill="none" stroke="#9cc5b3"><circle cx="240" cy="72" r="58"/><g clip-path="url(#wafer-clip)" opacity=".45"><path d="M180 42H300 M180 62H300 M180 82H300 M180 102H300 M210 10V140 M230 10V140 M250 10V140 M270 10V140"/></g><path d="M0 85L30 80 50 92 70 50 90 90 110 65 130 78 155 72 M325 72L350 65 365 85 385 48 400 82 420 70 450 75 480 72"/></g><rect class="preview-sweep" x="220" width="40" height="145" fill="#daaa79" opacity=".25"/><text x="22" y="27" fill="#c8dfd3" font-family="monospace" font-size="11">120 s → final etch depth</text></svg></div><div class="preview-copy"><h2>Read the process early.</h2><p>Virtual metrology from the first two minutes of a Bosch etch. Ridge regression, held-out lots, and honest error analysis.</p><span>Explore semiconductor study ↗</span></div></a><a class="project-preview" href="#pit-window-project"><div class="preview-art" aria-hidden="true"><svg viewBox="0 0 480 145"><path d="M20 90H460 M20 60H460" stroke="#557c70" stroke-dasharray="4 7"/><path d="M20 75H460" stroke="#9cc5b3"/><g fill="#9cc5b3"><circle cx="170" cy="75" r="5"/><circle cx="230" cy="75" r="5"/><circle cx="350" cy="75" r="5"/></g><g class="race-dot"><circle cx="120" cy="75" r="8" fill="#e4b085"/><path d="M120 95V115" stroke="#e4b085"/></g><text x="22" y="27" fill="#c8dfd3" font-family="monospace" font-size="11">Pit now. Where do you rejoin?</text><text x="22" y="129" fill="#c8dfd3" font-family="monospace" font-size="10">Illustrative preview · explore the frozen race snapshot</text></svg></div><div class="preview-copy"><h2>Find a gap in the race.</h2><p>A pit-stop timing sandbox. Compare pace baselines and see how pit loss changes the cars around your rejoin position.</p><span>Open Pit Window Lab ↗</span></div></a></div>
@@ -1280,7 +1489,62 @@ html.work-transitioning{scroll-behavior:auto!important}
 <a class="back-gallery" href="#projects">↑ Back to project gallery</a></details>
 </div></div>
 </main>
-<footer class="site-footer"><div class="shell"><span>Neo Wei Young · Singapore</span><span><a href="mailto:weiyoung.27@gmail.com">Email</a> · <a href="https://www.linkedin.com/in/wei-young-neo-050188236/" target="_blank" rel="noopener noreferrer">LinkedIn</a></span></div></footer>
+<footer class="site-footer"><div class="shell"><div class="footer-author"><svg xmlns="http://www.w3.org/2000/svg" class="sign-off" viewBox="0 0 360 135" width="206" height="77" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="nib-gold"><stop stop-color="#95602e"/><stop offset=".33" stop-color="#ffe4a0"/><stop offset=".7" stop-color="#be883c"/><stop offset="1" stop-color="#ffe9b4"/></linearGradient>
+<linearGradient id="pen-lacquer"><stop stop-color="#0e2321"/><stop offset=".25" stop-color="#547167"/><stop offset=".46" stop-color="#233f38"/><stop offset="1" stop-color="#091a17"/></linearGradient>
+</defs>
+<g transform="rotate(-3 180 65)">
+<g class="sign-ink" fill="none" stroke="currentColor" stroke-linecap="round">
+<g data-lift="0">
+<path stroke-width="1.95" d="M8 54C-1 47 37 12 46 18"/>
+<path stroke-width="2.85" d="M46 18C46.66 18.55 46.92 19.75 46.87 21.46"/><path stroke-width="4.1" d="M46.87 21.46C46.55 32.35 33.61 63.76 30.7 77.98"/><path stroke-width="2.7" d="M30.7 77.98C29.91 81.84 29.86 84.43 31 85"/>
+<path stroke-width="1.9" d="M31 85C34 87 62 43 70 33"/>
+<path stroke-width="1.85" d="M70 33C70.08 32.95 70.13 32.94 70.18 32.96"/><path stroke-width="2.85" d="M70.18 32.96C70.34 33.07 70.26 33.74 69.99 34.87"/><path stroke-width="3.8" d="M69.99 34.87C68.25 42.05 58.8 67.48 56.88 78.92"/><path stroke-width="2.7" d="M56.88 78.92C56.37 82.03 56.4 84.1 57.3 84.5"/><path stroke-width="1.85" d="M57.3 84.5C57.69 84.67 58.25 84.53 59 84"/>
+<path stroke-width="1.85" d="M59 84C74 72 106 12 95 17"/>
+<path stroke-width="2.85" d="M95 17C93.9 17.33 92.84 18.16 91.84 19.37"/><path stroke-width="3.05" d="M91.84 19.37C85.48 27.07 81.72 50.33 87.77 60.35"/><path stroke-width="2.7" d="M87.77 60.35C89.41 63.07 91.77 64.81 95 65"/>
+<path stroke-width="1.95" d="M95 65C109 65 114 47 106 52"/>
+<path stroke-width="2.85" d="M106 52C105.04 52.48 104.1 53.13 103.19 53.91"/><path stroke-width="3.4" d="M103.19 53.91C97.38 58.87 92.9 69.08 94.83 73.7"/><path stroke-width="2.7" d="M94.83 73.7C95.35 74.95 96.35 75.79 97.92 76"/><path stroke-width="1.85" d="M97.92 76C101.05 76.41 106.47 74.33 115 68"/>
+<path stroke-width="1.75" d="M115 68Q123 62 130 53"/>
+<path stroke-width="2.85" d="M130 53C129.36 54.12 128.71 55.25 128.06 56.39"/><path stroke-width="3.6" d="M128.06 56.39C123.95 63.63 119.97 70.94 120.32 73.88"/><path stroke-width="2.7" d="M120.32 73.88C120.41 74.68 120.83 75.16 121.64 75.22"/><path stroke-width="1.85" d="M121.64 75.22C123.27 75.36 126.5 73.85 132 70"/>
+<path stroke-width="1.7" d="M132 70Q138 66 145 61"/>
+</g>
+<g data-lift="100">
+<path stroke-width="4.2" d="M136 39Q138 35 140 34"/>
+</g>
+<g data-lift="88">
+<path stroke-width="1.95" d="M156 49C147 45 170 17 176 18"/>
+<path stroke-width="2.85" d="M176 18C176.59 18.2 176.83 18.91 176.78 20.01"/><path stroke-width="4.1" d="M176.78 20.01C176.48 27.03 164.92 50.05 163.84 59.56"/><path stroke-width="2.7" d="M163.84 59.56C163.55 62.15 164.03 63.73 165.71 63.74"/><path stroke-width="1.85" d="M165.71 63.74C166.7 63.74 168.1 63.2 170 62"/>
+<path stroke-width="1.95" d="M170 62Q187 51 212 18"/>
+<path stroke-width="2.85" d="M212 18C210.5 20.9 208.88 24.25 207.16 27.93"/><path stroke-width="4.25" d="M207.16 27.93C196.21 51.37 181.06 88.04 164.55 103.62"/><path stroke-width="2.7" d="M164.55 103.62C160.07 107.84 155.49 110.52 150.87 110.95"/><path stroke-width="1.85" d="M150.87 110.95C150.25 111.01 149.62 111.02 149 111"/>
+<path stroke-width="1.85" d="M149 111C129 109 176 71 214 55"/>
+<path stroke-width="2.85" d="M214 55C213.39 55.2 212.69 55.68 211.93 56.36"/><path stroke-width="3.5" d="M211.93 56.36C207.11 60.69 200.14 73.45 201.34 78.89"/><path stroke-width="2.7" d="M201.34 78.89C201.66 80.36 202.59 81.3 204.32 81.38"/><path stroke-width="1.85" d="M204.32 81.38C205.06 81.42 205.95 81.3 207 81"/>
+<path stroke-width="2.55" d="M207 81C215 79 229 50 216 54"/>
+<path stroke-width="1.85" d="M216 54C208 56 225 70 239 51"/>
+<path stroke-width="2.85" d="M239 51C238.04 52.44 237.14 53.87 236.29 55.29"/><path stroke-width="3.5" d="M236.29 55.29C230.89 64.31 227.81 72.64 228.77 75.83"/><path stroke-width="2.7" d="M228.77 75.83C229.03 76.69 229.58 77.18 230.47 77.19"/><path stroke-width="1.85" d="M230.47 77.19C232.24 77.23 235.32 75.4 240 71"/>
+<path stroke-width="1.8" d="M240 71L258 50"/>
+<path stroke-width="2.85" d="M258 50C257.21 51.39 256.45 52.77 255.73 54.12"/><path stroke-width="3.5" d="M255.73 54.12C251.1 62.7 247.82 70.18 247.89 73.23"/><path stroke-width="2.7" d="M247.89 73.23C247.91 74.06 248.17 74.56 248.73 74.67"/><path stroke-width="1.85" d="M248.73 74.67C251.1 75.14 258.8 68.35 275 49"/>
+<path stroke-width="2.85" d="M275 49L273.24 52.3"/><path stroke-width="3.7" d="M273.24 52.3L262.04 73.3"/><path stroke-width="2.7" d="M262.04 73.3L259 79"/>
+<path stroke-width="1.9" d="M259 79C266 67 286 43 290 50"/>
+<path stroke-width="2.85" d="M290 50C290.07 50.3 290.02 50.8 289.86 51.47"/><path stroke-width="3.4" d="M289.86 51.47C288.87 55.71 283.95 66.43 284.17 70.86"/><path stroke-width="2.7" d="M284.17 70.86C284.23 72.07 284.67 72.81 285.67 72.83"/><path stroke-width="1.85" d="M285.67 72.83C288.2 72.88 294.33 68.32 307 55"/>
+<path stroke-width="1.85" d="M307 55C313.65 48.35 314.3 45.62 312.24 45.78"/><path stroke-width="2.85" d="M312.24 45.78C311.82 45.81 311.29 45.97 310.68 46.23"/><path stroke-width="3.25" d="M310.68 46.23C306.75 47.92 299.4 54.14 295.88 62.63"/><path stroke-width="2.7" d="M295.88 62.63C294.92 64.94 294.25 67.41 294 70"/>
+<path stroke-width="1.95" d="M294 70C294 83 312 62 321 48"/>
+<path stroke-width="2.85" d="M321 48C319.51 50.67 317.92 53.56 316.24 56.59"/><path stroke-width="4.0" d="M316.24 56.59C305.54 75.83 291.26 100.59 278.41 110.36"/><path stroke-width="2.7" d="M278.41 110.36C274.92 113.01 271.53 114.55 268.35 114.58"/><path stroke-width="1.85" d="M268.35 114.58C266.49 114.6 264.7 114.1 263 113"/>
+<path stroke-width="1.7" d="M263 113C250 101 323 61 349 54"/>
+</g>
+<g data-lift="210" class="sign-swish" stroke="#ae8041">
+<path stroke-width="1.8" d="M53 104C82 96 250 88 341 86"/>
+</g>
+</g>
+<g class="sign-pen" opacity="0">
+<g transform="rotate(38)">
+<path d="M0 0 -6 -19 -4 -31 4 -31 6 -19Z" fill="url(#nib-gold)" stroke="#815425" stroke-width=".8"/>
+<path d="M0 0V-16" stroke="#62451c" stroke-width="1"/>
+<circle cy="-16" r="1.8" fill="#392c1e"/>
+<path d="M-6 -28 -8 -68Q-8 -72 0 -72T8 -68L6 -28Z" fill="url(#pen-lacquer)" stroke="#142824" stroke-width=".8"/>
+<path d="M-8 -32H8V-27H-8ZM-8 -61H8V-59H-8Z" fill="url(#nib-gold)"/>
+</g></g>
+</g></svg><span>Neo Wei Young · Singapore</span></div><span><a href="mailto:weiyoung.27@gmail.com">Email</a> · <a href="https://www.linkedin.com/in/wei-young-neo-050188236/" target="_blank" rel="noopener noreferrer">LinkedIn</a></span></div></footer>
 <script>
 (() => {
   const tabs = [...document.querySelectorAll('[data-tab]')];
@@ -1529,7 +1793,7 @@ html.work-transitioning{scroll-behavior:auto!important}
         state.cover = cover;
         if (opening) {
           await Promise.all([
-            play(trigger, [{transform:'scale(1)'},{transform:'scale(.97)'}], {duration:70}),
+            play(trigger, [{scale:'.97',offset:1}], {duration:70}),
             play(trigger.querySelector('span'), [{transform:'translate(0,0)'},{transform:'translate(3px,-3px)'}], {duration:70})
           ]);
           if (state.cancelled) return;
@@ -1862,20 +2126,45 @@ html.work-transitioning{scroll-behavior:auto!important}
   }
   const typed = document.getElementById('typed-phrase');
   const phrases = ['trace failures.', 'test hypotheses.', 'guide decisions.'];
-  if (!motion.matches) {
-    let phrase = 0, count = phrases[0].length, deleting = true, typingTimer;
-    function type() {
-      if (document.hidden || document.body.dataset.view !== 'home') { typingTimer = setTimeout(type, 500); return; }
-      typed.textContent = phrases[phrase].slice(0, count);
-      if (deleting) {
-        if (count > 0) count--; else { deleting = false; phrase = (phrase + 1) % phrases.length; }
-      } else if (count < phrases[phrase].length) count++;
-      else { deleting = true; typingTimer = setTimeout(type, 2300); return; }
-      typingTimer = setTimeout(type, deleting ? 55 : 85);
+  const sketches = [...document.querySelectorAll('.hero-sketch .sketch')];
+  let phrase = 0, count = phrases[0].length, deleting = true, typingTimer, heroVisible = true;
+  function type() {
+    if (deleting && count === 6) sketches[phrase].classList.remove('shown');
+    count += deleting ? -1 : 1;
+    typed.textContent = phrases[phrase].slice(0,count);
+    if (!count) {
+      deleting = false;
+      phrase = (phrase+1) % phrases.length;
+    } else if (count === 1 && !deleting) {
+      sketches[phrase].classList.add('shown');
+    } else if (count === phrases[phrase].length) {
+      deleting = true;
+      typingTimer = setTimeout(type,3000);
+      return;
     }
-    typingTimer = setTimeout(type, 2700);
+    typingTimer = setTimeout(type,deleting ? 48 : 78);
   }
-
+  function syncHeading() {
+    clearTimeout(typingTimer);
+    if (motion.matches || !heroVisible || document.hidden || document.body.dataset.view !== 'home') {
+      count = phrases[phrase].length;
+      deleting = true;
+      typed.textContent = phrases[phrase];
+      sketches.forEach((item,i) => item.classList.toggle('shown',i===phrase));
+      return;
+    }
+    typingTimer = setTimeout(type,count === phrases[phrase].length ? 3400 : 80);
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      heroVisible = entry.isIntersecting;
+      syncHeading();
+    }).observe(typed.closest('h1'));
+  }
+  motion.addEventListener('change',syncHeading);
+  document.addEventListener('visibilitychange',syncHeading);
+  addEventListener('hashchange',syncHeading);
+  syncHeading();
   const scene = document.getElementById('rca');
   const incident = document.getElementById('incident');
   const status = document.getElementById('incident-status');
@@ -2866,6 +3155,279 @@ html.work-transitioning{scroll-behavior:auto!important}
   addEventListener('hashchange',()=>{if(document.body.dataset.view!=='home')settleAll()});
   addEventListener('resize',settleAll,{passive:true});
   reduced.addEventListener('change',()=>{if(reduced.matches){observer?.disconnect();states.forEach(state=>state.seen=true);settleAll()}});
+})();
+</script>
+<script id="experience-timeline">
+(() => {
+  const work = document.getElementById('experience');
+  const spine = work.querySelector('.work-spine');
+  const rows = [...work.querySelectorAll('.work-row')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (reduced.matches) return;
+
+  let progress = -1, frame = 0;
+  function stop() {
+    cancelAnimationFrame(frame);
+    removeEventListener('scroll',schedule);
+    removeEventListener('resize',schedule);
+    removeEventListener('hashchange',schedule);
+  }
+  function draw() {
+    frame = 0;
+    if (document.body.dataset.view !== 'home') return;
+    const {top,height} = spine.getBoundingClientRect();
+    if (height <= 0) return;
+    const next = Math.min(1,(innerHeight*.74-top)/height);
+    if (next < 0 || next <= progress) return;
+    if (progress < 0) rows[0].classList.replace('pending','reached');
+    progress = next;
+    spine.style.setProperty('--progress',next);
+    if (next === 1) {
+      rows[1].classList.replace('pending','reached');
+      stop();
+    }
+  }
+  function schedule() { if (!frame) frame = requestAnimationFrame(draw); }
+  rows.forEach(row => row.classList.add('pending'));
+  spine.style.setProperty('--progress',0);
+  addEventListener('scroll',schedule,{passive:true});
+  addEventListener('resize',schedule);
+  addEventListener('hashchange',schedule);
+  reduced.addEventListener('change',() => {
+    stop();
+    rows.forEach(row => row.classList.remove('pending','reached'));
+    spine.style.removeProperty('--progress');
+  },{once:true});
+  draw();
+})();
+</script>
+<script id="chapter-navigation">
+(() => {
+  const picker = document.querySelector('.chapter-picker');
+  const trigger = picker.querySelector('summary');
+  const caption = picker.querySelector('.chapter-caption');
+  const reel = picker.querySelector('.folio span');
+  const links = [...picker.querySelectorAll('a')];
+  const sections = links.map(link => document.querySelector(link.hash).closest('section'));
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let current = 0, pending = false, fade;
+  function update() {
+    pending = false;
+    if (document.body.dataset.view !== 'home') return;
+    const line = picker.closest('header').getBoundingClientRect().bottom + innerHeight * .22;
+    let next = 0;
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) next = sections.length - 1;
+    else sections.forEach((section,i) => {if (section.getBoundingClientRect().top <= line) next = i});
+    if (next === current) return;
+    links[current].removeAttribute('aria-current');
+    current = next;
+    links[current].setAttribute('aria-current','location');
+    const name = links[current].lastChild.textContent;
+    trigger.setAttribute('aria-label','Jump to chapter: '+name);
+    reel.style.transform = 'translateY('+(-current * 1.4)+'em)';
+    caption.textContent = name;
+    fade?.cancel();
+    if (!reduced.matches && caption.animate) fade = caption.animate([{opacity:.25},{opacity:1}],{duration:210});
+  }
+  function schedule() {
+    if (!pending) {pending = true;requestAnimationFrame(update)}
+  }
+  addEventListener('scroll',schedule,{passive:true});
+  addEventListener('resize',schedule);
+  addEventListener('pageshow',schedule);
+  addEventListener('hashchange',() => {picker.open = false; schedule()});
+  if (window.ResizeObserver) {
+    const observer = new ResizeObserver(schedule);
+    sections.forEach(section => observer.observe(section));
+  }
+  function closeOutside(event) {
+    if (picker.open && !picker.contains(event.target)) picker.open = false;
+  }
+  document.addEventListener('pointerdown',closeOutside);
+  document.addEventListener('focusin',closeOutside);
+  picker.addEventListener('keydown',event => {
+    if (event.key === 'Escape' && picker.open) {
+      event.preventDefault();
+      picker.open = false;
+      trigger.focus({preventScroll:true});
+    }
+  });
+  picker.addEventListener('click',event => {
+    const link = event.target.closest('a');
+    if (!link) return;
+    picker.open = false;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const destination = document.querySelector(link.hash);
+    destination.setAttribute('tabindex','-1');
+    destination.focus({preventScroll:true});
+  });
+  update();
+})();
+</script>
+<script id="footer-handwriting">
+(() => {
+  const signature = document.querySelector('.sign-off');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (reduced.matches) return;
+
+  const pen = signature.querySelector('.sign-pen');
+  const paths = [...signature.querySelectorAll('.sign-ink path')];
+  const strokes = [...signature.querySelectorAll('[data-lift]')].map((group,i) => {
+    let length = 0;
+    const parts = [...group.children].map(path => {
+      const start = length;
+      length += path.getTotalLength();
+      return {path,start,end:length};
+    });
+    return {parts,length,lift:Number(group.dataset.lift),duration:[710,62,1080,265][i]};
+  });
+  const place = (x,y,angle,opacity=1) => {
+    pen.setAttribute('transform','translate('+x+' '+y+') rotate('+angle+')');
+    pen.setAttribute('opacity',opacity);
+  };
+  let frame, startTime, index=0, part=0, tip;
+  function reveal(path) {
+    path.removeAttribute('visibility');
+    path.removeAttribute('stroke-dasharray');
+  }
+  function finish() {
+    cancelAnimationFrame(frame);
+    observer.disconnect();
+    signature.classList.remove('waiting');
+    paths.forEach(reveal);
+    pen.setAttribute('opacity','0');
+    reduced.removeEventListener('change',finish);
+    document.removeEventListener('visibilitychange',finish);
+  }
+  function write(now) {
+    startTime ??= now;
+    const elapsed = now - startTime;
+    const stroke = strokes[index];
+    if (!stroke) {
+      const t = Math.min(1,elapsed/175);
+      place(tip.x+18*t,tip.y-21*t,6*t,1-t);
+      if (t===1) return finish();
+    } else if (elapsed < stroke.lift) {
+      // Carry the nib through the air without leaving a connecting line.
+      const to = stroke.parts[0].path.getPointAtLength(0);
+      const t = elapsed/stroke.lift, f = t*t*(3-2*t), arc = Math.sin(Math.PI*t);
+      place(tip.x+(to.x-tip.x)*f,tip.y+(to.y-tip.y)*f-20*arc,-5*arc);
+    } else {
+      const t = Math.min(1,(elapsed-stroke.lift)/stroke.duration);
+      const distance = stroke.length*(t-.065*Math.sin(2*Math.PI*t));
+      while (part < stroke.parts.length-1 && distance >= stroke.parts[part].end)
+        reveal(stroke.parts[part++].path);
+      const {path,start} = stroke.parts[part];
+      path.removeAttribute('visibility');
+      path.setAttribute('stroke-dasharray',(distance-start)+' 1000');
+      tip = path.getPointAtLength(distance-start);
+      place(tip.x,tip.y,3*Math.sin(t*2*Math.PI),index===0 ? Math.min(1,elapsed/70) : 1);
+      if (t===1) {
+        path.removeAttribute('stroke-dasharray');
+        index++; part=0; startTime=now;
+      }
+    }
+    frame = requestAnimationFrame(write);
+  }
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry.intersectionRatio < .8) return;
+    observer.disconnect();
+    paths.forEach(path => path.setAttribute('visibility','hidden'));
+    signature.classList.remove('waiting');
+    document.addEventListener('visibilitychange',finish);
+    frame = requestAnimationFrame(write);
+  },{threshold:.8});
+  signature.classList.add('waiting');
+  reduced.addEventListener('change',finish);
+  observer.observe(signature);
+})();
+</script>
+<script id="portfolio-pointer-and-navigation">
+(() => {
+  const nav = document.querySelector('.site-header .nav');
+  const tabs = [...nav.querySelectorAll('[data-tab]')];
+  function positionMarker() {
+    const active = nav.querySelector('[aria-current="page"]');
+    if (!active) return;
+    const box = active.getBoundingClientRect();
+    nav.style.setProperty('--marker-left', (box.left - nav.getBoundingClientRect().left) + 'px');
+    nav.style.setProperty('--marker-width', box.width + 'px');
+    nav.classList.add('has-marker');
+  }
+  positionMarker();
+  new MutationObserver(positionMarker).observe(nav,{subtree:true,attributes:true,attributeFilter:['aria-current']});
+  if (window.ResizeObserver) {
+    const resize = new ResizeObserver(positionMarker);
+    [nav,...tabs].forEach(el => resize.observe(el));
+  }
+  addEventListener('resize',positionMarker);
+  document.fonts?.ready.then(positionMarker);
+
+  const enabled = matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) and (forced-colors:none)');
+  const ring = document.createElement('span');
+  ring.className = 'pointer-ring';
+  ring.setAttribute('aria-hidden','true');
+  const controls = 'a[href],button:enabled,summary,[role="button"]:not([aria-disabled="true"])';
+  const ripple = document.createElement('span');
+  ripple.className = 'pointer-ripple';
+  ripple.setAttribute('aria-hidden','true');
+  document.body.append(ring,ripple);
+  let x, y, goalX, goalY, frame = 0, lastTime = 0, surface;
+  function hide() {
+    cancelAnimationFrame(frame);
+    frame = lastTime = 0;
+    surface = null;
+    ring.classList.remove('visible');
+  }
+  function follow(time) {
+    const blend = lastTime ? 1 - Math.exp(-(time-lastTime)/64) : 1;
+    lastTime = time;
+    x += (goalX-x)*blend;
+    y += (goalY-y)*blend;
+    const settled = Math.hypot(goalX-x,goalY-y) < .2;
+    if (settled) { x = goalX; y = goalY; }
+    ring.style.transform = 'translate3d('+x+'px,'+y+'px,0)';
+    ring.classList.add('visible');
+    frame = settled ? 0 : requestAnimationFrame(follow);
+  }
+  function track(event) {
+    if (!enabled.matches || event.pointerType !== 'mouse' || event.buttons) return hide();
+    const target = event.target;
+    if (surface !== target) {
+      if (target.closest('input,textarea,select,[contenteditable],dialog[open],iframe')) return hide();
+      surface = target;
+      ring.classList.toggle('over-control',!!target.closest(controls));
+      ring.classList.toggle('on-dark',!!target.closest('.rca-section'));
+      ring.classList.toggle('on-inverse',!!target.closest('.contact-button,.work-summary-link,.ll-switch button[aria-pressed="true"]'));
+    }
+    goalX = event.clientX;
+    goalY = event.clientY;
+    if (!lastTime) { x = goalX; y = goalY; }
+    else if (!frame) lastTime = performance.now()-16;
+    if (!frame) frame = requestAnimationFrame(follow);
+  }
+  // Anchor a single wave at the click, independent of the trailing ring.
+  let wave;
+  document.addEventListener('click', event => {
+    if (!enabled.matches || event.pointerType !== 'mouse' || event.button !== 0 ||
+        !event.target.closest(controls) || !ripple.animate) return;
+    track(event);
+    if (!surface) return;
+    wave?.cancel();
+    ripple.style.left = event.clientX + 'px';
+    ripple.style.top = event.clientY + 'px';
+    ripple.style.color = getComputedStyle(ring).color;
+    wave = ripple.animate([
+      {transform:'scale(1)',opacity:.58},
+      {transform:'scale(1.75)',opacity:0}
+    ],{duration:320,easing:'cubic-bezier(.18,.65,.32,1)'});
+  },{capture:true,passive:true});
+  // Pointerover also catches a magnetic button moving beneath a stationary mouse.
+  for (const name of ['pointermove','pointerover']) document.addEventListener(name,track,{passive:true});
+  for (const name of ['blur','hashchange','pointerdown','pointercancel','keydown','scroll','resize']) addEventListener(name,hide,{passive:true});
+  document.addEventListener('visibilitychange',hide);
+  document.documentElement.addEventListener('pointerleave',hide);
+  enabled.addEventListener('change',hide);
 })();
 </script>
 </body></html>
