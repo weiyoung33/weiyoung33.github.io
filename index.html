@@ -17,13 +17,14 @@ body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 OpenSans,A
   ::selection{background:#ecd3a3;color:#202a2d;text-shadow:none}
   [data-theme=night] ::selection,.rca-section ::selection{background:#b4dac6;color:#102921}
 }
-:root{--pointer-ink:#965e20;--pointer-reverse:#b0ecd2}
-:root[data-theme=night]{--pointer-ink:#b0ecd2;--pointer-reverse:#805016}
+:root{--pointer-teal:#246a70;--pointer-mint:#b0ecd2;--pointer-ink:var(--pointer-teal);--pointer-reverse:var(--pointer-mint)}
+:root[data-theme=night]{--pointer-ink:var(--pointer-mint);--pointer-reverse:var(--pointer-teal)}
 .pointer-ring{position:fixed;left:0;top:0;z-index:2147483646;pointer-events:none;visibility:hidden}
 .pointer-ring::before{content:"";position:absolute;left:-8px;top:-8px;width:16px;height:16px;box-sizing:border-box;border-radius:50%;border:1.5px solid currentColor;box-shadow:0 0 0 1px #fff6db26,0 0 0 2px #142b2514;transition:transform .19s cubic-bezier(.2,.8,.2,1),color .14s}
 .pointer-ring{color:var(--pointer-ink)}
 .pointer-ring.over-control::before{transform:scale(1.625);border-width:1px}
-.pointer-ring.on-dark{color:#b0ecd2}
+.pointer-ring.on-dark{color:var(--pointer-mint)}
+.pointer-ring.on-light{color:var(--pointer-teal)}
 .pointer-ring.on-inverse{color:var(--pointer-reverse)}
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) and (forced-colors:none){
   .pointer-ring.visible{visibility:visible}
@@ -749,14 +750,10 @@ body[data-view=summary] .home-view,body[data-view=summary] .projects-view{displa
 .brief-index{font:.65rem/1.5 ui-monospace,Consolas,monospace;color:var(--brief-accent);letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px}
 .brief-role h3{font-size:1.03rem;line-height:1.5;margin-bottom:11px;max-width:38ch}
 .brief-featured-intro h3{font:1.6rem/1.3 Bookman,Georgia,serif;letter-spacing:-.02em;max-width:27ch}
-.brief-featured-intro>p:last-child,.brief-contribution>p:not(.brief-index):not(.brief-result),.brief-research-part>p:not(.brief-index):not(.brief-result){font-size:.85rem;line-height:1.8;color:var(--muted);margin-bottom:0;max-width:62ch}
-.brief-facts{margin:0}
-.brief-facts>div+div{margin-top:19px}
-.brief-facts dt{font-size:.71rem;font-weight:700;margin-bottom:5px;color:var(--ink)}
-.brief-facts dd{font-size:.82rem;line-height:1.8;color:var(--muted);margin:0}
+.brief-research-part>p:not(.brief-index):not(.brief-result){font-size:.85rem;line-height:1.8;color:var(--muted);margin-bottom:0;max-width:62ch}
 .brief-supporting{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--line);margin:0 30px}
 .brief-contribution{padding:24px 24px 25px 0;min-width:0}
-.brief-contribution+.brief-contribution{border-left:1px solid var(--line);padding-left:26px;padding-right:0}
+.brief-contribution:last-of-type{border-left:1px solid var(--line);padding-left:26px;padding-right:0}
 .brief-research-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);padding:28px 30px 30px;gap:26px}
 .brief-research-part{min-width:0}
 .brief-research-part+.brief-research-part{padding-left:26px;border-left:1px solid var(--line)}
@@ -770,16 +767,13 @@ body[data-view=summary] .home-view,body[data-view=summary] .projects-view{displa
 .brief-detail-link>span{display:inline-block;transition:transform .18s}
 .brief-detail-link:hover>span,.brief-detail-link:focus-visible>span{transform:translate(2px,-2px)}
 @media(max-width:850px){.brief-role-head{display:block}.brief-period{display:flex;flex-wrap:wrap;gap:5px 18px;text-align:left;margin-top:13px}.brief-research-body{grid-template-columns:1fr;gap:20px}.brief-research-part+.brief-research-part{padding:20px 0 0;border-left:0;border-top:1px solid var(--line)}.brief-role-footer{align-items:flex-start;flex-direction:column;gap:15px}}
-@media(max-width:620px){.work-brief{padding-top:16px}.brief-back{margin-bottom:18px}.brief-header{padding-bottom:24px}.brief-lead{font-size:.96rem}.brief-work-grid{gap:22px}.brief-role-head{padding:21px 20px}.brief-role-head h2{font-size:1.45rem}.brief-featured{grid-template-columns:1fr;gap:22px;padding:23px 20px}.brief-featured-intro h3{font-size:1.4rem}.brief-supporting{grid-template-columns:1fr;margin-inline:20px}.brief-contribution,.brief-contribution+.brief-contribution{padding:23px 0;border-left:0}.brief-contribution+.brief-contribution{border-top:1px solid var(--line)}.brief-research-body{padding:23px 20px}.brief-role-footer{padding:18px 20px}.brief-org{font-size:.69rem}.brief-tools li{font-size:.7rem}}
+@media(max-width:620px){.work-brief{padding-top:16px}.brief-back{margin-bottom:18px}.brief-header{padding-bottom:24px}.brief-lead{font-size:.96rem}.brief-work-grid{gap:22px}.brief-role-head{padding:21px 20px}.brief-role-head h2{font-size:1.45rem}.brief-featured{grid-template-columns:1fr;gap:22px;padding:23px 20px}.brief-featured-intro h3{font-size:1.4rem}.brief-supporting{grid-template-columns:1fr;margin-inline:20px}.brief-contribution,.brief-contribution:last-of-type{padding:23px 0;border-left:0}.brief-contribution:last-of-type{border-top:1px solid var(--line)}.brief-research-body{padding:23px 20px}.brief-role-footer{padding:18px 20px}.brief-org{font-size:.69rem}.brief-tools li{font-size:.7rem}}
 @media(prefers-reduced-motion:reduce){.brief-detail-link{transition:none}}
 
 .brief-role-heading{display:flex;align-items:flex-start;gap:16px;min-width:0}
 .brief-role-heading>div{min-width:0}
 
 
-.brief-workflow{grid-column:1/-1;background:color-mix(in srgb,var(--brief-accent) 4%,var(--panel));border:1px solid var(--line);border-radius:7px;padding:16px 20px 18px}
-.brief-workflow-label{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 20px;font-size:.67rem;font-weight:700;color:var(--ink);margin:0 0 17px}
-.brief-workflow-label>span{color:var(--muted);font-weight:400;font-size:.65rem}
 .brief-workflow ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;padding:0;margin:0;gap:10px}
 .brief-workflow li{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:.73rem;line-height:1.5;color:var(--ink);min-width:0}
 .brief-workflow li:not(:last-child)::after{content:'→';position:absolute;left:calc(50% + 28px);right:calc(-50% + 18px);top:10px;color:var(--brief-accent);font-size:.95rem}
@@ -790,7 +784,7 @@ body[data-view=summary] .home-view,body[data-view=summary] .projects-view{displa
 .brief-metric-value{font:1.85rem/1.15 Bookman,Georgia,serif;font-variant-numeric:tabular-nums;color:var(--brief-accent);margin:0 0 5px}
 .brief-metric-value>span{font:400 .76rem/1.5 OpenSans,Arial,sans-serif;color:var(--muted);white-space:nowrap}
 .brief-metric-note{font-size:.72rem;line-height:1.6;color:var(--muted);margin:0}
-@media(max-width:620px){.brief-role-heading{gap:12px}.brief-workflow{padding:14px 10px 16px}.brief-workflow ol{gap:6px}.brief-workflow li{font-size:.65rem}.brief-workflow li:not(:last-child)::after{left:calc(50% + 21px);right:calc(-50% + 14px);font-size:.85rem}.brief-flow-icon{width:34px;height:34px}.brief-flow-icon svg{width:27px;height:27px}.brief-metric{padding:13px 14px;max-width:none}.brief-featured-intro>p:last-child{margin-bottom:0}}
+@media(max-width:620px){.brief-role-heading{gap:12px}.brief-workflow{padding:14px 10px 16px}.brief-workflow ol{gap:6px}.brief-workflow li{font-size:.65rem}.brief-workflow li:not(:last-child)::after{left:calc(50% + 21px);right:calc(-50% + 14px);font-size:.85rem}.brief-flow-icon{width:34px;height:34px}.brief-flow-icon svg{width:27px;height:27px}.brief-metric{padding:13px 14px;max-width:none}}
 @media(prefers-reduced-motion:reduce){.brief-detail-link>span{transition:none;transform:none!important}}
 
 .brief-role-head{background:#fff}
@@ -815,15 +809,79 @@ body[data-view=summary] .home-view,body[data-view=summary] .projects-view{displa
 .research-reporting{display:block;margin-top:4px}
 .research-reporting-name{font-weight:600}
 </style>
-<style id="work-supporting-alignment">
-.brief-supporting .brief-metric{display:flex;flex-direction:column;width:100%;max-width:none}
-.brief-management-value{font:1.4rem/1.35 Bookman,Georgia,serif;letter-spacing:-.02em;color:var(--brief-accent);margin:0 0 7px}
-.brief-supporting .brief-metric-note{margin-top:auto}
-@media(min-width:621px){
- .brief-supporting{grid-template-rows:repeat(5,auto)}
- .brief-supporting>.brief-contribution{display:grid;grid-template-rows:subgrid;grid-row:span 5;align-items:start}
- .brief-supporting>.brief-contribution>.intern-preview,.brief-supporting>.brief-contribution>.brief-metric{align-self:stretch}
+<style id="internship-brief">
+.brief-intern .brief-index{margin:0 0 8px}
+.brief-intern h3{margin-bottom:7px}
+.brief-intern .brief-featured-intro h3{max-width:none;font-size:clamp(1.5rem,2.2vw,1.8rem)}
+.brief-intern .brief-featured-intro p:not(.brief-index),.brief-intern .brief-contribution>p:not(.brief-index){font-size:.88rem;line-height:1.65;color:var(--muted);margin:0;max-width:62ch}
+.brief-intern .brief-detail-link{margin-top:14px;gap:14px;padding:9px 15px;background:var(--blue);color:var(--paper);border-color:transparent}
+.brief-intern .brief-detail-link:hover{background:var(--ink)}
+.brief-workflow{align-self:center;border:1px solid color-mix(in srgb,var(--brief-accent) 25%,var(--line));border-radius:8px;padding:24px 9px 20px;background:color-mix(in srgb,var(--brief-accent) 4%,var(--panel))}
+.brief-workflow li{font-size:.75rem;line-height:1.4;gap:10px;overflow-wrap:anywhere}
+.brief-workflow li:not(:last-child)::after{right:auto;left:calc(100% + 5px);transform:translateX(-50%);top:8px}
+.brief-workflow .brief-flow-icon{border-radius:50%;background:color-mix(in srgb,var(--brief-accent) 9%,var(--panel));width:42px;height:42px}
+.brief-workflow .brief-flow-icon svg{width:25px;height:25px}
+.brief-workflow .approval .brief-flow-icon{color:#906027;background:#f6eddc;box-shadow:inset 0 0 0 1px #d9bc87}
+[data-theme=night] .brief-workflow .approval .brief-flow-icon{color:#f2cf94;background:#3c3527;box-shadow:inset 0 0 0 1px #83683b}
+.brief-intern .brief-contribution{display:grid;grid-template-rows:auto auto 1fr auto;padding-block:20px 10px}
+.brief-intern .brief-contribution h3{font-size:1.08rem;line-height:1.4}
+.example-toggle{display:inline-flex;align-items:center;justify-self:start;gap:9px;min-height:44px;padding:6px 0;margin-top:4px;cursor:pointer;background:none;border:none;font-size:.8rem;font-weight:600;color:var(--brief-accent);text-align:left}
+.example-toggle:hover,.example-toggle:focus-visible{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.example-toggle::before{content:"";width:14px;height:14px;flex:none;border:1px solid;border-radius:50%;background:linear-gradient(currentColor,currentColor) center/7px 1px no-repeat,linear-gradient(currentColor,currentColor) center/1px 7px no-repeat}
+.example-toggle[aria-expanded=true]::before{background-size:7px 1px,1px 0}
+.example-toggle[aria-expanded=true]{color:var(--ink)}
+.brief-supporting .intern-preview{grid-column:1/-1;margin:0 0 21px}
+.brief-supporting .intern-preview[hidden],.intern-preview-replay[hidden]{display:none}
+.brief-intern .intern-preview-screen{min-height:0;padding:14px 17px}
+.intern-preview .intern-preview-chrome,.intern-preview .intern-preview-replay{font-size:.72rem}
+.intern-preview .intern-preview-copy strong,.intern-preview .intern-snapshot-label{font-size:.8rem}
+.intern-preview .intern-preview-copy small,.intern-preview .intern-kpi-label,.intern-preview .intern-kpi-target,.intern-preview .intern-snapshot-footer,.intern-preview figcaption{font-size:.68rem}
+.intern-preview .intern-preview-state,.intern-preview .intern-snapshot-label>span:last-child{font-size:.62rem}
+.intern-preview .intern-kpi-card{padding:13px 16px}
+.intern-preview .intern-kpi-grid{gap:14px}
+.brief-intern .brief-role-footer{padding-block:14px}
+.brief-stack{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;font-size:.78rem;line-height:1.6;color:var(--muted);margin:0}
+.brief-stack span{font:.65rem/1.5 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--brief-accent)}
+@media(min-width:851px){
+  .brief-featured{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;padding-block:25px}
+  .brief-intern .brief-contribution{grid-row:1}
+  .brief-intern .brief-contribution:last-of-type{grid-column:2}
+  .intern-preview .alert-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .alert-steps .intern-preview-row{grid-template-columns:26px minmax(0,1fr);gap:5px 10px;padding:6px 8px;border:0}
+  .alert-steps .intern-preview-row+.intern-preview-row{border-left:1px solid var(--line);padding-left:20px}
+  .alert-steps .intern-preview-state{grid-column:2}
+  .alert-steps .intern-preview-track{grid-column:1/-1;margin-top:0}
 }
+@media(max-width:850px){
+  .brief-intern .brief-featured{grid-template-columns:minmax(0,1fr);gap:16px}
+  .brief-workflow{padding-block:16px}
+  .brief-intern .brief-supporting{grid-template-columns:minmax(0,1fr)}
+  .brief-intern .brief-contribution:last-of-type{padding-inline:0;border-left:0;border-top:1px solid var(--line)}
+  .brief-intern .brief-contribution{padding-inline:0}
+}
+@media(max-width:620px){
+  .brief-intern .brief-role-head{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;padding:18px 20px}
+  .brief-intern .brief-role-heading{flex-direction:row;gap:12px}
+  .brief-intern .brief-period{margin:0}
+  .brief-workflow ol{gap:4px}
+  .brief-workflow li{font-size:.68rem}
+  .brief-workflow .brief-flow-icon{width:34px;height:34px}
+  .brief-workflow .brief-flow-icon svg{width:21px;height:21px}
+  .brief-workflow li:not(:last-child)::after{left:calc(100% + 2px);top:6px}
+  .brief-intern .intern-preview-screen{padding:10px}
+  .intern-preview .intern-kpi-grid{gap:8px}
+  .intern-preview .intern-kpi-card{padding:10px;overflow-wrap:anywhere}
+  .intern-preview .intern-snapshot-label{flex-wrap:wrap}
+  .intern-preview .intern-preview-row{grid-template-columns:23px minmax(0,1fr);gap:4px 10px}
+  .intern-preview .intern-preview-state{grid-column:2}
+  .intern-preview .intern-preview-copy{overflow-wrap:anywhere}
+}
+@media(max-width:370px){
+  .brief-workflow{padding-inline:4px}
+  .brief-workflow li{font-size:.62rem}
+  .intern-preview .intern-kpi-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.intern-preview-replay{display:none}}
 </style>
 <style id="work-summary-transition">
 html.work-transitioning{scroll-behavior:auto!important}
@@ -1113,28 +1171,38 @@ body:not([data-view=home]) .chapter-picker{display:none}
         <div class="brief-period"><span>Jun – Dec 2026</span><span>6 months · Singapore</span></div>
       </header>
       <div class="brief-featured">
-        <div class="brief-featured-intro"><p class="brief-index">01 / AI engineering</p><h3>An incident-response copilot with human approval.</h3><p>Built an agentic workflow that proposes root causes, checks live evidence, and keeps remediation behind engineer review.</p></div>
-        <dl class="brief-facts"><div><dt>My contribution</dt><dd>Connected incident orchestration, ReAct-based diagnostics over SQL, SSH and HTTP, evidence-backed RCA records, and registered remediation actions.</dd></div><div><dt>Design decision</dt><dd>The Proposer suggests a cause; the Verifier checks it independently. The Executor uses registered actions after approval, with an audit trail.</dd></div></dl>
-        <div class="brief-workflow"><p class="brief-workflow-label">RCA workflow <span>Engineer approval before action</span></p><ol aria-label="Simplified RCA workflow"><li><span class="brief-flow-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M25 7H7v14h6l5 5v-5h7zM11 12h10m-10 4h6"/></svg></span><span>Propose</span></li><li><span class="brief-flow-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m16 3 11 4v8c0 7-11 14-11 14S5 22 5 15V7zM11 15l4 4 7-8"/></svg></span><span>Verify</span></li><li><span class="brief-flow-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="13" cy="10" r="5"/><path d="M4 27v-3a9 9 0 0 1 16-6m0 6 4 4 6-9"/></svg></span><span>Engineer approval</span></li><li><span class="brief-flow-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="6" width="24" height="21" rx="3"/><path d="m9 12 5 4-5 4m9 0h5"/></svg></span><span>Execute</span></li></ol></div>
+        <div class="brief-featured-intro">
+          <p class="brief-index">01 / AI engineering</p>
+          <h3>A copilot for root cause analysis</h3>
+          <p>I built a ReAct agent that checks possible causes against live SQL, SSH and HTTP diagnostics. Each fix requires engineer approval and leaves an audit trail.</p>
+          <a class="brief-detail-link" href="#rca">Explore the RCA system <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="brief-workflow"><ol aria-label="Simplified RCA workflow"><li><span class="brief-flow-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M25 7H7v14h6l5 5v-5h7zM11 12h10m-10 4h6"/></svg></span><span>Propose</span></li><li><span class="brief-flow-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m16 3 11 4v8c0 7-11 14-11 14S5 22 5 15V7zM11 15l4 4 7-8"/></svg></span><span>Verify</span></li><li class="approval"><span class="brief-flow-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="13" cy="10" r="5"/><path d="M4 27v-3a9 9 0 0 1 16-6m0 6 4 4 6-9"/></svg></span><span>Engineer approval</span></li><li><span class="brief-flow-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="6" width="24" height="21" rx="3"/><path d="m9 12 5 4-5 4m9 0h5"/></svg></span><span>Execute</span></li></ol></div>
       </div>
       <div class="brief-supporting">
         <section class="brief-contribution" aria-labelledby="brief-automation-title">
-          <p class="brief-index">02 / Workflow automation</p><h3 id="brief-automation-title">Less manual alert monitoring.</h3><p>Automated Airflow alert monitoring and ticket creation.</p>
-          <figure class="intern-preview" data-intern-preview>
+          <p class="brief-index">02 / Workflow automation</p>
+          <h3 id="brief-automation-title">~2 hours saved per week</h3>
+          <p>I automated Airflow monitoring so failures generate tickets for the team.</p>
+          <button type="button" class="example-toggle" aria-expanded="false" aria-controls="example-airflow">View alert workflow</button>
+        </section>
+        <figure class="intern-preview" id="example-airflow" hidden>
             <div class="intern-preview-chrome" aria-hidden="true"><span class="intern-preview-dots"><i></i><i></i><i></i></span>Alert monitor<span class="intern-preview-led"></span></div>
-            <div class="intern-preview-screen" aria-hidden="true">
+            <div class="intern-preview-screen alert-steps" aria-hidden="true">
               <div class="intern-preview-row" data-preview-reveal><span class="intern-preview-icon">!</span><span class="intern-preview-copy"><strong>Airflow event</strong><small>Sample task failure</small></span><span class="intern-preview-state is-alert">Detected</span></div>
               <div class="intern-preview-row" data-preview-reveal><span class="intern-preview-icon">↗</span><span class="intern-preview-copy"><strong>Incident ticket</strong><small>Event details attached</small></span><span class="intern-preview-state">Created</span></div>
               <div class="intern-preview-row" data-preview-reveal><span class="intern-preview-icon">✓</span><span class="intern-preview-copy"><strong>Team queue</strong><small>Ready for review</small></span><span class="intern-preview-state">Routed</span></div>
               <div class="intern-preview-track"><span data-preview-progress></span></div>
             </div>
-            <figcaption><span>Illustrative interface · sample data<span class="ll-sr-only">. An Airflow task failure is detected, an incident ticket is created with event details, and the ticket is routed to the team queue.</span></span><button class="intern-preview-replay" data-preview-replay type="button" aria-label="Replay the alert monitoring workflow">Replay <span aria-hidden="true">↻</span></button></figcaption>
+            <figcaption><span>Illustrative data<span class="ll-sr-only">. An Airflow task failure is detected, an incident ticket is created with event details, and the ticket is routed to the team queue.</span></span><button class="intern-preview-replay" data-preview-replay type="button" aria-label="Replay the alert monitoring workflow">Replay <span aria-hidden="true">↻</span></button></figcaption>
           </figure>
-          <div class="brief-metric"><p class="brief-metric-label">Operational impact</p><p class="brief-metric-value">~2 hours <span>/ week</span></p><p class="brief-metric-note">Less manual alert monitoring</p></div>
-        </section>
         <section class="brief-contribution" aria-labelledby="brief-platform-title">
-          <p class="brief-index">03 / Full-stack development</p><h3 id="brief-platform-title">A platform for project tracking.</h3><p>Developed a platform supporting a multi-million-dollar project portfolio, with automated monthly KPI snapshots and Spotfire synchronization.</p>
-          <figure class="intern-preview" data-intern-preview>
+          <p class="brief-index">03 / Full-stack development</p>
+          <h3 id="brief-platform-title">Portfolio KPIs in one view</h3>
+          <p>I built a dashboard for managers to track a multi-million-dollar portfolio with monthly KPI snapshots synced to Spotfire.</p>
+          <button type="button" class="example-toggle" aria-expanded="false" aria-controls="example-kpi">View KPI dashboard</button>
+        </section>
+        <figure class="intern-preview" id="example-kpi" hidden>
             <div class="intern-preview-chrome" aria-hidden="true"><span class="intern-preview-dots"><i></i><i></i><i></i></span>Project portfolio<span class="intern-preview-led"></span></div>
             <div class="intern-preview-screen" aria-hidden="true">
               <div class="intern-snapshot-label" data-preview-reveal><span>Portfolio KPI overview</span><span>Sample values</span></div>
@@ -1145,14 +1213,11 @@ body:not([data-view=home]) .chapter-picker{display:none}
               <div class="intern-snapshot-footer" data-preview-reveal>Monthly snapshot saved · ready for review</div>
               <div class="intern-preview-track"><span data-preview-progress></span></div>
             </div>
-            <figcaption><span>Illustrative interface · sample data<span class="ll-sr-only">. Example KPI cards show yield savings of 128 thousand dollars against a 150 thousand dollar target, and 12 of 15 projects on track. These are illustrative values, not reported internship results. Monthly snapshots help management track progress over time.</span></span><button class="intern-preview-replay" data-preview-replay type="button" aria-label="Replay the monthly KPI snapshot workflow">Replay <span aria-hidden="true">↻</span></button></figcaption>
+            <figcaption><span>Illustrative data<span class="ll-sr-only">. Example KPI cards show yield savings of 128 thousand dollars against a 150 thousand dollar target, and 12 of 15 projects on track. These are illustrative values, not reported internship results. Monthly snapshots help management track progress over time.</span></span><button class="intern-preview-replay" data-preview-replay type="button" aria-label="Replay the monthly KPI snapshot workflow">Replay <span aria-hidden="true">↻</span></button></figcaption>
           </figure>
-          <div class="brief-metric"><p class="brief-metric-label">Management visibility</p><p class="brief-management-value">KPIs in one view.</p><p class="brief-metric-note">Lets upper management review yield savings and project KPIs in one place, with monthly snapshots to track progress.</p></div>
-        </section>
       </div>
       <footer class="brief-role-footer">
-        <div class="brief-tools"><p>Methods &amp; tools</p><ul aria-label="Internship methods and technologies"><li>ReAct</li><li>SQL · SSH · HTTP</li><li>Airflow</li><li>Vue.js · Node.js · MariaDB</li></ul></div>
-        <a class="brief-detail-link" href="#rca">Explore the RCA system <span aria-hidden="true">↗</span></a>
+        <p class="brief-stack"><span>Tools</span>ReAct · SQL · SSH · HTTP · Airflow · Vue.js · Node.js · MariaDB · Spotfire</p>
       </footer>
     </article>
 
@@ -2992,45 +3057,72 @@ body:not([data-view=home]) .chapter-picker{display:none}
 </script>
 <script id="internship-preview-motion">
 (() => {
-  const previews=[...document.querySelectorAll('[data-intern-preview]')];
-  if(!previews.length) return;
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const states=previews.map(preview=>({preview,animations:[],epoch:0,hovered:false,focused:false}));
-  function stop(state) {
-    state.epoch++;
-    state.animations.forEach(animation=>animation.cancel());
-    state.animations=[];
-    state.preview.classList.remove('is-playing');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const buttons = [...document.querySelectorAll('.brief-intern .example-toggle')];
+  let current = null, animations = [];
+  function stop() {
+    for (const animation of animations) animation.cancel();
+    animations = [];
+    current?.panel.classList.remove('is-playing');
   }
-  function play(state) {
-    stop(state);
-    const items=[...state.preview.querySelectorAll('[data-preview-reveal]')];
-    const progress=state.preview.querySelector('[data-preview-progress]');
-    if(reduced.matches||document.hidden||items.some(item=>typeof item.animate!=='function')||typeof progress?.animate!=='function') return;
-    const epoch=state.epoch;
-    state.preview.classList.add('is-playing');
-    state.animations=items.map((item,index)=>item.animate([
-      {opacity:.22,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}
-    ],{duration:480,delay:120+index*260,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'}));
-    state.animations.push(progress.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:600+items.length*260,easing:'cubic-bezier(.25,.6,.3,1)'}));
-    Promise.allSettled(state.animations.map(animation=>animation.finished)).then(()=>{
-      if(state.epoch!==epoch) return;
-      state.animations=[];
-      state.preview.classList.remove('is-playing');
+  function close() {
+    if (!current) return;
+    stop();
+    current.panel.hidden = true;
+    current.button.setAttribute('aria-expanded','false');
+    current.button.textContent = current.label;
+    current = null;
+  }
+  function play() {
+    stop();
+    if (!current || reduced.matches || document.hidden || !current.panel.animate) return;
+    const {panel} = current;
+    panel.classList.add('is-playing');
+    const items = panel.querySelectorAll('[data-preview-reveal]');
+    items.forEach((item,i) => animations.push(item.animate([
+      {opacity:.28,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}
+    ],{duration:420,delay:90+i*250,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'})));
+    const track = panel.querySelector('[data-preview-progress]').animate(
+      [{transform:'scaleX(0)'},{transform:'scaleX(1)'}],
+      {duration:540+items.length*250,easing:'ease-out'});
+    animations.push(track);
+    track.onfinish = () => {
+      if (!animations.includes(track)) return;
+      panel.classList.remove('is-playing');
+      animations = [];
+    };
+  }
+  buttons.forEach(button => {
+    const panel = document.getElementById(button.getAttribute('aria-controls'));
+    const label = button.textContent;
+    const replay = panel.querySelector('[data-preview-replay]');
+    replay.hidden = !panel.animate;
+    replay.addEventListener('click',play);
+    button.addEventListener('click',() => {
+      const opening = panel.hidden;
+      close();
+      if (!opening) return;
+      current = {button,panel,label};
+      panel.hidden = false;
+      button.setAttribute('aria-expanded','true');
+      button.textContent = label.replace('View','Hide');
+      const bottom = panel.getBoundingClientRect().bottom;
+      const room = button.getBoundingClientRect().top - document.querySelector('.site-header').getBoundingClientRect().bottom - 12;
+      const shift = Math.min(room,bottom - innerHeight + 16);
+      if (shift > 0) window.scrollBy({top:shift,behavior:reduced.matches?'instant':'smooth'});
+      play();
     });
-  }
-  states.forEach(state=>{
-    const preview=state.preview;
-    preview.addEventListener('pointerenter',()=>{state.hovered=true;if(!state.animations.length) play(state)});
-    preview.addEventListener('pointerleave',()=>{state.hovered=false;if(!state.focused) stop(state)});
-    preview.addEventListener('focusin',()=>{state.focused=true;if(!state.animations.length) play(state)});
-    preview.addEventListener('focusout',event=>{state.focused=preview.contains(event.relatedTarget);if(!state.focused&&!state.hovered) stop(state)});
-    preview.querySelector('[data-preview-replay]').addEventListener('click',()=>play(state));
   });
-  const stopAll=()=>states.forEach(stop);
-  reduced.addEventListener('change',()=>{if(reduced.matches) stopAll()});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden) stopAll()});
-  addEventListener('hashchange',()=>{if(document.body.dataset.view!=='summary') stopAll()});
+  document.querySelector('.brief-supporting').addEventListener('keydown',event => {
+    if (current && event.key === 'Escape') {
+      const {button} = current;
+      close();
+      button.focus();
+    }
+  });
+  reduced.addEventListener('change',stop);
+  document.addEventListener('visibilitychange',() => {if (document.hidden) stop()});
+  addEventListener('hashchange',() => {if (document.body.dataset.view !== 'summary') close()});
 })();
 </script>
 <script id="work-card-lighting">
@@ -3085,6 +3177,7 @@ body:not([data-view=home]) .chapter-picker{display:none}
     state.card.addEventListener('pointermove',event=>move(state,event));
     ['pointerleave','pointercancel'].forEach(event=>state.card.addEventListener(event,()=>resetPointer(state)));
     state.card.addEventListener('focusin',()=>reset(state));
+    state.card.addEventListener('click',event=>{if(event.target.closest('.example-toggle'))resetPointer(state)});
   });
   if('IntersectionObserver' in window){
     const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
@@ -3397,8 +3490,9 @@ body:not([data-view=home]) .chapter-picker{display:none}
       if (target.closest('input,textarea,select,[contenteditable],dialog[open],iframe')) return hide();
       surface = target;
       ring.classList.toggle('over-control',!!target.closest(controls));
-      ring.classList.toggle('on-dark',!!target.closest('.rca-section'));
-      ring.classList.toggle('on-inverse',!!target.closest('.contact-button,.work-summary-link,.ll-switch button[aria-pressed="true"]'));
+      ring.classList.toggle('on-dark',!!target.closest('.rca-section,.preview-art,.semi-hero,.pit-hero'));
+      ring.classList.toggle('on-light',!!target.closest('.brief-role-head,.hero-index-logo'));
+      ring.classList.toggle('on-inverse',!!target.closest('.contact-button,.work-summary-link,.brief-intern .brief-detail-link,.ll-switch button[aria-pressed="true"]'));
     }
     goalX = event.clientX;
     goalY = event.clientY;
