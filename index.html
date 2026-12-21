@@ -1231,7 +1231,7 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
 .post-open #contact-button{opacity:0}
 #post{position:fixed;top:0;left:0;margin:0;padding:0;border:0;width:100%;max-width:none;height:100%;max-height:none;overflow:hidden;overscroll-behavior:contain;background:transparent;color:#fffdf2;color-scheme:light;--ease:cubic-bezier(.22,.72,.19,1);--glow-x:32%;--glow-y:18%}
 #post::backdrop{background:transparent}
-#post[open]{display:grid;place-items:center}
+#post[open]{display:flex;align-items:center;justify-content:center;overflow:clip}
 #post::before{content:"";position:absolute;top:0;left:0;width:100%;height:100%;background:radial-gradient(ellipse at 48% 38%,#123931a8,#081d1bf0);-webkit-backdrop-filter:blur(11px);backdrop-filter:blur(11px);opacity:0;transition:opacity .38s ease;pointer-events:none}
 #post.lit::before{opacity:1}
 .post-scene{position:relative;width:min(600px,90vw,108vh);height:min(354px,53.1vw,63.72vh);perspective:1350px;pointer-events:none}
@@ -1290,6 +1290,9 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
 .post-reverse a{margin-top:10px}
 .post-reverse>svg{width:37%;height:auto;border-radius:3px}
 
+.post-flight{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2147483644}
+#post.closing .post-close{opacity:0;pointer-events:none}
+#post.closing::before{transition-duration:.18s}
 #post:not(.ready) .post-flip{opacity:0;pointer-events:none}
 #post:not(.ready) .post-pack{pointer-events:none}
 @media(max-width:540px) and (min-height:460px){
@@ -4500,7 +4503,7 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
   find('.post-autograph').append(ink);
   trigger.setAttribute('aria-haspopup','dialog');
   trigger.setAttribute('aria-controls','post');
-  let closing = false, animations = [], stopInk, lightFrame, closeTimer;
+  let closing = false, animations = [], stopInk, lightFrame, foldFrame;
 
   // The flap passes behind the letter at its hinge. The letter changes planes
   // only when its bottom edge has cleared the pocket.
@@ -4556,6 +4559,7 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (post.open) return;
+    if (stopFlight) stopFlight();
     const origin = trigger.getBoundingClientRect();
     closing = false;
     showFace(false);
@@ -4563,6 +4567,7 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
     flip.disabled = true;
     ink.classList.add('waiting');
     post.showModal();
+    post.scrollLeft=post.scrollTop=0;
     document.documentElement.classList.add('post-open');
     // Start the backdrop fade after the dialog has entered the top layer.
     post.getBoundingClientRect();
@@ -4572,13 +4577,148 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
     animations[0].onfinish = ready;
   }
   function finish() {
-    clearTimeout(closeTimer);
+    cancelAnimationFrame(foldFrame);
+    pack.removeAttribute("style");
     animations.forEach(anim => anim.cancel());
     animations = [];
     post.close();
     document.documentElement.classList.remove('post-open');
     post.className = '';
     trigger.focus({preventScroll:true});
+  }
+  // Paint one engraved wing per finish. Mirroring it lets each butterfly bank
+  // and beat its wings independently without rebuilding the artwork per frame.
+  function goldWing(bright) {
+    const wing = document.createElement('canvas');
+    wing.width = 84; wing.height = 128;
+    const c = wing.getContext('2d');
+    const outline = new Path2D('M2 62 Q14 20 74 4 Q83 3 80 16 C76 34 79 46 60 56 Q72 63 61 72 Q58 85 50 87 Q43 86 49 113 Q39 109 35 93 Q28 103 21 94 Q13 96 8 81 Z');
+    const gold = c.createLinearGradient(1,79,70,11);
+    const shades = bright ? ['#a65410','#ffd268','#fffadc','#f9bd39','#fff0a5'] : ['#803b08','#dc8917','#ffdc67','#bc640a','#ffd96c'];
+    shades.forEach((s,i)=>gold.addColorStop(i/4,s));
+    c.fillStyle=gold; c.fill(outline);
+    c.lineWidth=2.6; c.strokeStyle='#75400e'; c.stroke(outline);
+    c.clip(outline);
+    c.strokeStyle='#794006aa'; c.lineWidth=1.5;
+    c.stroke(new Path2D('M3 62Q26 40 76 8M2 62Q41 34 81 30M3 62Q44 49 73 48M2 62L62 56M4 62Q30 62 61 76M4 62Q31 70 45 94M4 62Q19 78 21 96M59 10Q68 30 49 56Q55 76 36 90'));
+    c.fillStyle='#fff4b0';
+    for (const [x,y] of [[71,16],[71,25],[69,34],[65,42],[58,49],[56,65],[51,75],[42,82],[28,88]]) {
+      c.beginPath(); c.arc(x,y,2.6,0,Math.PI*2); c.fill();
+    }
+    return wing;
+  }
+
+  let stopFlight;
+  function burst(rect) {
+    const layer = document.createElement('canvas');
+    const ctx = layer.getContext('2d');
+    if (!ctx) return finish();
+    layer.className='post-flight';
+    layer.setAttribute('aria-hidden','true');
+    const w=innerWidth, h=innerHeight, dpr=Math.min(2,devicePixelRatio);
+    layer.width=w*dpr; layer.height=h*dpr;
+    ctx.scale(dpr,dpr);
+    post.append(layer);
+    const wings=[goldWing(false),goldWing(true)];
+    const random=(a,b)=>a+(b-a)*Math.random();
+    const cx=rect.left+rect.width*.5, cy=rect.top+rect.height*.55;
+    const count=w<600 ? 12 : 22;
+    const phase=random(0,Math.PI*2);
+    const swarm=Array.from({length:count},(_,i)=>{
+      // Distribute the flock across the viewport but vary the arc on every opening.
+      const a=phase+(i+random(-.43,.43))*2*Math.PI/count;
+      const dx=Math.cos(a), dy=Math.sin(a);
+      const spread=random(.04,.36);
+      const x=cx+dx*rect.width*spread, y=cy+dy*rect.height*spread;
+      const edge=Math.min((dx>0?w-x:x)/Math.abs(dx), (dy>0?h-y:y)/Math.abs(dy));
+      const reach=edge*random(.54,1.04);
+      return {x,y,dx,dy,reach,
+        delay:spread*310,life:random(1180,1720),size:random(.57,1.28)*Math.min(71,w*.14),
+        drift:Math.min(reach*.21,104)*random(.54,1),turns:random(6.5,11.5),
+        phase:random(0,Math.PI*2),rhythm:random(0,Math.PI*2),speed:random(.021,.034)};
+    });
+    const flightEnd=Math.max(...swarm.map(b=>b.delay+b.life));
+    const sparks=Array.from({length:count*3},()=>{
+      const a=random(0,6.28), r=random(.1,.66);
+      return {dx:Math.cos(a)*rect.width*r,dy:Math.sin(a)*rect.height*r,
+        radius:random(.7,2.8),life:random(200,540)};
+    });
+    const feelers=new Path2D('M0 -5 Q-1 -11 -5 -12 M0 -5 Q1 -11 5 -12');
+    const bloom=ctx.createRadialGradient(cx,cy,0,cx,cy,rect.width*.52);
+    bloom.addColorStop(0,'#fff7c5'); bloom.addColorStop(.31,'#ffcf5780'); bloom.addColorStop(1,'#feb63000');
+    let frame, released=false;
+    function stop() {
+      cancelAnimationFrame(frame);
+      layer.remove();
+      stopFlight=null;
+      if (!released) finish();
+    }
+    stopFlight=stop;
+    const start=performance.now();
+    function draw(now) {
+      const t=Math.max(0,now-start);
+      if (t>=flightEnd || reduced.matches || document.hidden) return stop();
+      const rise=Math.min(1,t/185);
+      if (!released) {
+        if (rise<1) {
+          const hole='radial-gradient(ellipse at 50% 55%,transparent '+rise*96+'%,black '+(rise*96+29)+'%)';
+          pack.style.webkitMaskImage=hole;
+          pack.style.maskImage=hole;
+          pack.style.opacity=1-rise*rise;
+        } else {
+          // Let the last butterflies fly over the interactive page.
+          released=true;
+          document.body.append(layer);
+          finish();
+        }
+      }
+      ctx.clearRect(0,0,w,h);
+      if (t<360) {
+        ctx.globalAlpha=Math.sin(Math.PI*Math.pow(t/360,.66))*.94;
+        ctx.fillStyle=bloom;
+        ctx.fillRect(cx-rect.width,cy-rect.width,rect.width*2,rect.width*2);
+      }
+      for (const s of sparks) {
+        const p=t/s.life;
+        if (p>=1) continue;
+        const r=1-(1-p)**3;
+        ctx.globalAlpha=Math.min(1,t/34)*(1-p)*.95;
+        ctx.fillStyle='#ffd46a';
+        ctx.beginPath();ctx.arc(cx+s.dx*r,cy+s.dy*r,s.radius,0,Math.PI*2);ctx.fill();
+      }
+      for (const b of swarm) {
+        const p=(t-b.delay)/b.life;
+        if (p<=0 || p>=1) continue;
+        // Fan out from the seal, then follow a loose, meandering path.
+        const wave=b.phase+p*b.turns, bob=b.rhythm+p*b.turns*1.83;
+        const travel=b.reach*p*(1.69-.69*p);
+        const sway=b.drift*(Math.sin(wave)-Math.sin(b.phase)+.23*(Math.sin(bob)-Math.sin(b.rhythm)));
+        const x=b.x+b.dx*travel-b.dy*sway, y=b.y+b.dy*travel+b.dx*sway;
+        // Steer along the curve, easing into each bank as the wings open for a glide.
+        const bend=b.drift*b.turns*(Math.cos(wave)+.23*1.83*Math.cos(bob));
+        const bank=Math.atan2(bend,b.reach*(1.69-1.38*p));
+        const heading=Math.atan2(b.dy,b.dx)+bank*.77;
+        const glide=(.5+.5*Math.cos(bob))**3;
+        const beat=b.phase+b.speed*(t-b.delay)+.68*Math.sin(wave);
+        const scale=b.size/40*Math.min(1,(t-b.delay)/120)*(1+.12*Math.sin(wave*.62));
+        ctx.save();
+        ctx.globalAlpha=Math.min(1,(t-b.delay)/95,(1-p)*3.8);
+        ctx.translate(x,y);ctx.rotate(heading+Math.PI/2);ctx.scale(scale,scale);
+        for (const side of [-1,1]) {
+          ctx.save();
+          const flap=.65+.23*glide+(.35-.28*glide)*Math.sin(beat+side*bank*.36);
+          ctx.scale(side*(flap+side*bank*.13),1);
+          ctx.drawImage(wings[flap+bank*side*.13>.68 ? 1:0],0,-15,20,30);
+          ctx.restore();
+        }
+        ctx.strokeStyle='#713b0d';ctx.lineWidth=.65;ctx.stroke(feelers);
+        ctx.fillStyle='#693609';ctx.beginPath();ctx.ellipse(0,1,1.15,7,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#fff2a5';ctx.fillRect(-.45,-5,.7,7);
+        ctx.restore();
+      }
+      frame=requestAnimationFrame(draw);
+    }
+    draw(start);
   }
   function dismiss() {
     if (closing || !post.open) return;
@@ -4588,19 +4728,31 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
     if (reduced.matches || !animations.length) return finish();
     find('.post-close').focus({preventScroll:true});
     post.classList.remove('ready');
+    post.classList.add('closing');
     letter.setAttribute('inert','');
     flip.disabled = true;
     resetLight();
-    const clock = animations[0];
-    const time = clock.currentTime || 0;
-    if (time < 55) return finish();
-    closeTimer = setTimeout(() => post.classList.remove('lit'),Math.max(0,time/1.85-360));
-    clock.onfinish = finish;
-    for (const anim of animations) {
-      anim.playbackRate = -1.85;
-      anim.currentTime = time;
-      anim.play();
+    const clock=animations[0];
+    const time=clock.currentTime || 0;
+    if (time<120) return finish();
+    clock.onfinish=null;
+    animations.forEach(anim=>anim.pause());
+    const start=performance.now();
+    // Reverse only as far as the sealed envelope, before it shrinks into the button.
+    const sealed=Math.min(time,clock.effect.getTiming().duration*.29);
+    function fold(now) {
+      const position=Math.max(sealed,time-2.45*Math.max(0,now-start));
+      animations.forEach(anim=>anim.currentTime=position);
+      if (position>sealed) {
+        foldFrame=requestAnimationFrame(fold);
+        return;
+      }
+      pack.style.transform=getComputedStyle(pack).transform;
+      clock.cancel();
+      post.classList.remove('lit');
+      burst(pack.getBoundingClientRect());
     }
+    foldFrame=requestAnimationFrame(fold);
   }
   function light(x,y) {
     pack.style.setProperty('--shade-x',-x*13+'px');
@@ -4625,7 +4777,7 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
       light(x,y);
     });
   });
-  post.addEventListener('pointerleave',resetLight);
+  post.addEventListener('pointerleave',() => {if (!closing) resetLight()});
   trigger.addEventListener('click',open);
   post.addEventListener('cancel',event => {event.preventDefault();dismiss()});
   post.addEventListener('click', event => {
@@ -4633,11 +4785,18 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
   });
   flip.addEventListener('click', () => showFace(!post.classList.contains('flipped')));
   reduced.addEventListener('change', () => {
-    if (!post.open || !reduced.matches) return;
+    if (!reduced.matches) return;
+    if (stopFlight) stopFlight();
+    if (!post.open) return;
     if (closing) return finish();
     animations.forEach(anim => anim.finish());
     resetLight();
     ready();
+  });
+  document.addEventListener('visibilitychange',() => {
+    if (!document.hidden) return;
+    if (stopFlight) stopFlight();
+    if (post.open && closing) finish();
   });
   addEventListener('hashchange',() => {if (post.open) dismiss()});
 })();
