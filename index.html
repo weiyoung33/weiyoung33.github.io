@@ -4588,13 +4588,13 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
   }
   // Paint one engraved wing per finish. Mirroring it lets each butterfly bank
   // and beat its wings independently without rebuilding the artwork per frame.
-  function goldWing(bright) {
+  function goldWing(light) {
     const wing = document.createElement('canvas');
     wing.width = 84; wing.height = 128;
     const c = wing.getContext('2d');
     const outline = new Path2D('M2 62 Q14 20 74 4 Q83 3 80 16 C76 34 79 46 60 56 Q72 63 61 72 Q58 85 50 87 Q43 86 49 113 Q39 109 35 93 Q28 103 21 94 Q13 96 8 81 Z');
-    const gold = c.createLinearGradient(1,79,70,11);
-    const shades = bright ? ['#a65410','#ffd268','#fffadc','#f9bd39','#fff0a5'] : ['#803b08','#dc8917','#ffdc67','#bc640a','#ffd96c'];
+    const gold = c.createLinearGradient(-18+light*48,82,58+light*48,6);
+    const shades = ['#954510','#e9a741','#fffbe0','#efad37','#ad511a'];
     shades.forEach((s,i)=>gold.addColorStop(i/4,s));
     c.fillStyle=gold; c.fill(outline);
     c.lineWidth=2.6; c.strokeStyle='#75400e'; c.stroke(outline);
@@ -4605,6 +4605,12 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
     for (const [x,y] of [[71,16],[71,25],[69,34],[65,42],[58,49],[56,65],[51,75],[42,82],[28,88]]) {
       c.beginPath(); c.arc(x,y,2.6,0,Math.PI*2); c.fill();
     }
+    const highlight=c.createLinearGradient(0,0,104,29);
+    const shine=.1+.78*light;
+    highlight.addColorStop(shine-.095,'#fff9cf00');
+    highlight.addColorStop(shine,'#fffdf0ba');
+    highlight.addColorStop(shine+.095,'#fff9cf00');
+    c.fillStyle=highlight;c.fillRect(0,0,84,128);
     return wing;
   }
 
@@ -4619,10 +4625,18 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
     layer.width=w*dpr; layer.height=h*dpr;
     ctx.scale(dpr,dpr);
     post.append(layer);
-    const wings=[goldWing(false),goldWing(true)];
+    const wings=Array.from({length:17},(_,i)=>goldWing(i/16));
+    // Bake soft wings once, keeping the main flock and the visitor in focus.
+    const mist=wings.map(wing=>{
+      const soft=wing.cloneNode();
+      const c=soft.getContext('2d');
+      c.filter='blur(2.8px)';
+      c.drawImage(wing,0,0);
+      return soft;
+    });
     const random=(a,b)=>a+(b-a)*Math.random();
     const cx=rect.left+rect.width*.5, cy=rect.top+rect.height*.55;
-    const count=w<600 ? 12 : 22;
+    const count=w<600 ? 11 : 19;
     const phase=random(0,Math.PI*2);
     const swarm=Array.from({length:count},(_,i)=>{
       // Distribute the flock across the viewport but vary the arc on every opening.
@@ -4632,12 +4646,66 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
       const x=cx+dx*rect.width*spread, y=cy+dy*rect.height*spread;
       const edge=Math.min((dx>0?w-x:x)/Math.abs(dx), (dy>0?h-y:y)/Math.abs(dy));
       const reach=edge*random(.54,1.04);
-      return {x,y,dx,dy,reach,
+      return {x,y,dx,dy,reach,nextEdge:21,depth:i===1 ? 1 : i%4===0 ? -1 : 0,
         delay:spread*310,life:random(1180,1720),size:random(.57,1.28)*Math.min(71,w*.14),
         drift:Math.min(reach*.21,104)*random(.54,1),turns:random(6.5,11.5),
         phase:random(0,Math.PI*2),rhythm:random(0,Math.PI*2),speed:random(.021,.034)};
     });
-    const flightEnd=Math.max(...swarm.map(b=>b.delay+b.life));
+    swarm.sort((a,b)=>a.depth-b.depth);
+    function pose(b,p) {
+      // Fan out from the seal, then follow a loose, meandering path.
+      const wave=b.phase+p*b.turns, bob=b.rhythm+p*b.turns*1.83;
+      const travel=b.reach*p*(1.69-.69*p);
+      const sway=b.drift*(Math.sin(wave)-Math.sin(b.phase)+.23*(Math.sin(bob)-Math.sin(b.rhythm)));
+      const x=b.x+b.dx*travel-b.dy*sway, y=b.y+b.dy*travel+b.dx*sway;
+      // Steer along the curve, easing into each bank as the wings open for a glide.
+      const bend=b.drift*b.turns*(Math.cos(wave)+.23*1.83*Math.cos(bob));
+      const bank=Math.atan2(bend,b.reach*(1.69-1.38*p));
+      const heading=Math.atan2(b.dy,b.dx)+bank*.77;
+      const glide=(.5+.5*Math.cos(bob))**3;
+      const beat=b.phase+b.speed*p*b.life+.68*Math.sin(wave);
+      const scale=b.size/40*Math.min(1,p*b.life/120)*(1+.12*Math.sin(wave*.62));
+      return {x,y,heading,bank,glide,beat,scale};
+    }
+    // Sample the curved flight at timed intervals so trail density is independent of frame rate.
+    const dust=[];
+    for (const b of swarm) {
+      for (let ms=random(80,125);ms<b.life*.94;ms+=random(15,34)) {
+        const p=ms/b.life;
+        const {x,y,heading,scale,beat}=pose(b,p);
+        const offset=random(-1,1)*scale*(6+3*Math.sin(beat));
+        const glint=Math.random()<.068;
+        dust.push({x:x-Math.sin(heading)*offset,y:y+Math.cos(heading)*offset,
+          birth:b.delay+ms,life:random(390,660),drift:random(-13,13),fall:random(9,30),
+          radius:glint?random(3.1,5.2):random(.65,1.85),glint,
+          opacity:random(.62,1)*Math.min(1,(1-p)*4.2),shade:Math.random()});
+      }
+    }
+    let dustEnd=Math.max(...dust.map(d=>d.birth+d.life));
+    const star=new Path2D('M0 -1 Q.1 -.12 .8 0 Q.1 .12 0 1 Q-.1 .12 -.8 0 Q-.1 -.12 0 -1');
+    function drawDust(t) {
+      if (t>dustEnd) return;
+      const night=document.documentElement.dataset.theme==='night';
+      ctx.save();
+      for (const d of dust) {
+        const age=(t-d.birth)/d.life;
+        if (age<0 || age>=1) continue;
+        const x=d.x+d.drift*age, y=d.y+d.fall*age*age;
+        const fade=1-age;
+        ctx.globalAlpha=d.opacity*fade*fade*(1+age);
+        ctx.fillStyle=night ? (d.shade<.55?'#ffce60':'#fff1ab') : (d.shade<.55?'#b6710d':'#ecaf32');
+        if (d.glint) {
+          const size=d.radius*(.4+.7*Math.sin(Math.PI*Math.min(1,age*1.6)));
+          ctx.save();
+          ctx.translate(x,y);ctx.rotate(age*.9);ctx.scale(size,size);
+          ctx.fill(star);
+          ctx.restore();
+        } else {
+          ctx.beginPath();ctx.arc(x,y,d.radius*(1-.45*age),0,Math.PI*2);ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
     const sparks=Array.from({length:count*3},()=>{
       const a=random(0,6.28), r=random(.1,.66);
       return {dx:Math.cos(a)*rect.width*r,dy:Math.sin(a)*rect.height*r,
@@ -4646,8 +4714,147 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
     const feelers=new Path2D('M0 -5 Q-1 -11 -5 -12 M0 -5 Q1 -11 5 -12');
     const bloom=ctx.createRadialGradient(cx,cy,0,cx,cy,rect.width*.52);
     bloom.addColorStop(0,'#fff7c5'); bloom.addColorStop(.31,'#ffcf5780'); bloom.addColorStop(1,'#feb63000');
-    let frame, released=false;
+    const clamp=v=>Math.max(0,Math.min(1,v));
+    function ease(v) {v=clamp(v);return v*v*(3-2*v)}
+    function widthAt(p,side) {
+      const open=.65+.23*p.glide+(.35-.28*p.glide)*Math.sin(p.beat+side*p.bank*.36);
+      const spread=p.resting ? open+(p.open-open)*p.resting : open;
+      return spread+side*p.bank*.13;
+    }
+    // Sweep a broken edge from the tips towards the body. Released grains
+    // start in wing coordinates so they peel off even when the insect is banking.
+    function scatter(p,t,side,edge) {
+      dustEnd=Math.max(dustEnd,t+535);
+      const span=widthAt(p,side);
+      const sin=Math.sin(p.heading),cos=Math.cos(p.heading);
+      for (let j=0;j<3;j++) {
+        const across=side*span*edge*p.scale;
+        const along=random(-9,5)*p.scale;
+        dust.push({x:p.x-sin*across-cos*along,y:p.y+cos*across-sin*along,
+          birth:t,life:random(300,535),drift:random(-14,14)-side*sin*random(4,14),fall:random(6,26),
+          radius:random(.8,2),glint:false,opacity:random(.57,.94),shade:Math.random()});
+      }
+    }
+    function paint(b,p,t,fade,opacity,soft=0) {
+      ctx.save();
+      ctx.translate(p.x,p.y);
+      ctx.rotate(p.heading+Math.PI/2);
+      ctx.scale(p.scale,p.scale);
+      const edge=21*(1-fade);
+      const shed=fade>0 && edge<b.nextEdge;
+      if (shed) b.nextEdge=edge-2.6;
+      for (const side of [-1,1]) {
+        const span=widthAt(p,side);
+        if (shed) scatter(p,t,side,edge);
+        ctx.save();
+        ctx.scale(side*span,1);
+        if (fade>0) {
+          ctx.beginPath();ctx.moveTo(-1,-16);
+          for(let i=0;i<=16;i++) ctx.lineTo(edge+Math.sin(i*7.4+side*4)*1.5,i*2-16);
+          ctx.lineTo(-1,16);ctx.closePath();ctx.clip();
+        }
+        const sheen=clamp((span-.25)*.99+.14*Math.sin(p.beat*.52+side));
+        const index=Math.round(sheen*(wings.length-1));
+        ctx.globalAlpha=opacity*(.76+.24*clamp(span));
+        const alpha=ctx.globalAlpha;
+        ctx.globalAlpha=alpha*(1-soft);
+        if (soft<1) ctx.drawImage(wings[index],0,-15,20,30);
+        if (soft) {
+          ctx.globalAlpha=alpha*soft;
+          ctx.drawImage(mist[index],0,-15,20,30);
+        }
+        ctx.restore();
+      }
+      ctx.globalAlpha=opacity*(1-ease((fade-.63)/.37));
+      ctx.strokeStyle='#713b0d';ctx.lineWidth=.65;ctx.stroke(feelers);
+      ctx.fillStyle='#693609';ctx.beginPath();ctx.ellipse(0,1,1.15,7,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#fff2a5';ctx.fillRect(-.45,-5,.7,7);
+      ctx.restore();
+    }
+    function paintFlock(t) {
+      for (const b of swarm) {
+        const p=(t-b.delay)/b.life;
+        if (p<=0 || p>=1) continue;
+        const state=pose(b,p);
+        const near=b.depth===1 ? Math.sin(p*Math.PI)**3 : 0;
+        const far=b.depth===-1;
+        state.scale*=far ? .73:1+near*.55;
+        const fade=ease((p-.735)/.265);
+        const opacity=clamp((t-b.delay)/95)*(1-fade*.42)*(far ? .68:1-near*.32);
+        paint(b,state,t,fade,opacity,far ? .85 : near);
+      }
+    }
+    const landing=2020, rest=3400, leaving=1060;
+    const visitor={nextEdge:21};
+    let depart, perch, lastGrain=0;
+    function approach(event) {
+      if (!perch || depart || event.pointerType==='touch') return;
+      const t=performance.now()-start;
+      if (t>landing+160 && Math.hypot(event.clientX-perch.x,event.clientY-perch.y)<76)
+        depart={...perch,t};
+    }
+    function visit(t) {
+      const r=trigger.getBoundingClientRect();
+      const size=w<600 ? 1.18 : 1.4;
+      const tx=r.right-10, ty=r.top-6*size;
+      if (!depart && (!r.width || ty<10 || ty>h || tx<0 || tx>w)) return false;
+      const p=clamp((t-90)/(landing-90));
+      const u=1-(1-p)**1.65;
+      const drift=Math.min(110,w*.15), lift=Math.min(132,ty*.46);
+      const settle=ease((p-.79)/.21);
+      const breath=(t-landing)/1000;
+      const path={
+        x:cx+(tx-cx)*u+drift*Math.sin(2.3*Math.PI*p)*(1-p),
+        y:cy+(ty-cy)*u-lift*Math.sin(p*Math.PI)*(1+.19*Math.sin(12*p)),
+        heading:-1.13+(1-settle)*(-.94+1.05*Math.cos(5*p)),
+        scale:size*clamp(p*12)*(1+.18*Math.sin(Math.PI*p)),
+        bank:.56*Math.sin(p*10)*(1-settle)+.19*settle,glide:0,
+        beat:Math.min(t,landing)*.026
+      };
+      if (p===1) {
+        perch={x:tx,y:ty};
+        if (!depart && t>=landing+rest) depart={...perch,t:landing+rest};
+      }
+      if (settle && !depart) {
+        const slow=.57-.23*Math.cos(3.35*breath)+.035*Math.sin(6*breath);
+        path.resting=settle;
+        path.open=slow;
+        path.beat+=breath*1.6;
+        ctx.save();
+        ctx.globalAlpha=.19*settle;ctx.fillStyle='#3e250a';
+        ctx.beginPath();ctx.ellipse(tx-2,ty+7*size,10*size,1.7,0,0,Math.PI*2);ctx.fill();
+        ctx.restore();
+      }
+      let fade=0;
+      if (depart) {
+        const q=(t-depart.t)/leaving;
+        if (q>=1) return false;
+        const dir=depart.x>w*.62?-1:1;
+        const travel=Math.min(w*.21,170);
+        path.x=depart.x+dir*travel*(q+.12*Math.sin(8*q));
+        path.y=depart.y-Math.min(215,Math.max(70,depart.y*.77))*q*(1.6-.6*q)-12*Math.sin(11*q);
+        path.heading=-1.13+ease(q*4)*(dir*.85-.44+.36*Math.sin(q*10));
+        path.bank=.46*Math.sin(9*q)+.19;
+        path.beat=3.25+q*29;
+        path.scale*=1-.26*q;
+        fade=ease((q-.58)/.42);
+      }
+      if (t-lastGrain>34 && (depart || (p>.08 && p<.86)) && !fade) {
+        lastGrain=t;dustEnd=Math.max(dustEnd,t+480);
+        dust.push({x:path.x+random(-6,6),y:path.y,birth:t,life:480,drift:random(-9,9),
+          fall:18,radius:random(.7,1.8),glint:false,opacity:.8,shade:Math.random()});
+      }
+      paint(visitor,path,t,fade,1-.35*fade);
+      return true;
+    }
+    let frame, released=false,visiting=true;
+    addEventListener('pointermove',approach,{passive:true});
+    addEventListener('resize',stop);
+    addEventListener('hashchange',stop);
     function stop() {
+      removeEventListener('pointermove',approach);
+      removeEventListener('resize',stop);
+      removeEventListener('hashchange',stop);
       cancelAnimationFrame(frame);
       layer.remove();
       stopFlight=null;
@@ -4657,7 +4864,7 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
     const start=performance.now();
     function draw(now) {
       const t=Math.max(0,now-start);
-      if (t>=flightEnd || reduced.matches || document.hidden) return stop();
+      if ((!visiting && t>=dustEnd && t>1900) || reduced.matches || document.hidden) return stop();
       const rise=Math.min(1,t/185);
       if (!released) {
         if (rise<1) {
@@ -4686,36 +4893,9 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
         ctx.fillStyle='#ffd46a';
         ctx.beginPath();ctx.arc(cx+s.dx*r,cy+s.dy*r,s.radius,0,Math.PI*2);ctx.fill();
       }
-      for (const b of swarm) {
-        const p=(t-b.delay)/b.life;
-        if (p<=0 || p>=1) continue;
-        // Fan out from the seal, then follow a loose, meandering path.
-        const wave=b.phase+p*b.turns, bob=b.rhythm+p*b.turns*1.83;
-        const travel=b.reach*p*(1.69-.69*p);
-        const sway=b.drift*(Math.sin(wave)-Math.sin(b.phase)+.23*(Math.sin(bob)-Math.sin(b.rhythm)));
-        const x=b.x+b.dx*travel-b.dy*sway, y=b.y+b.dy*travel+b.dx*sway;
-        // Steer along the curve, easing into each bank as the wings open for a glide.
-        const bend=b.drift*b.turns*(Math.cos(wave)+.23*1.83*Math.cos(bob));
-        const bank=Math.atan2(bend,b.reach*(1.69-1.38*p));
-        const heading=Math.atan2(b.dy,b.dx)+bank*.77;
-        const glide=(.5+.5*Math.cos(bob))**3;
-        const beat=b.phase+b.speed*(t-b.delay)+.68*Math.sin(wave);
-        const scale=b.size/40*Math.min(1,(t-b.delay)/120)*(1+.12*Math.sin(wave*.62));
-        ctx.save();
-        ctx.globalAlpha=Math.min(1,(t-b.delay)/95,(1-p)*3.8);
-        ctx.translate(x,y);ctx.rotate(heading+Math.PI/2);ctx.scale(scale,scale);
-        for (const side of [-1,1]) {
-          ctx.save();
-          const flap=.65+.23*glide+(.35-.28*glide)*Math.sin(beat+side*bank*.36);
-          ctx.scale(side*(flap+side*bank*.13),1);
-          ctx.drawImage(wings[flap+bank*side*.13>.68 ? 1:0],0,-15,20,30);
-          ctx.restore();
-        }
-        ctx.strokeStyle='#713b0d';ctx.lineWidth=.65;ctx.stroke(feelers);
-        ctx.fillStyle='#693609';ctx.beginPath();ctx.ellipse(0,1,1.15,7,0,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='#fff2a5';ctx.fillRect(-.45,-5,.7,7);
-        ctx.restore();
-      }
+      drawDust(t);
+      if (t<1900) paintFlock(t);
+      if (visiting) visiting=visit(t);
       frame=requestAnimationFrame(draw);
     }
     draw(start);
