@@ -4586,32 +4586,87 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
     post.className = '';
     trigger.focus({preventScroll:true});
   }
-  // Paint one engraved wing per finish. Mirroring it lets each butterfly bank
-  // and beat its wings independently without rebuilding the artwork per frame.
-  function goldWing(light) {
-    const wing = document.createElement('canvas');
-    wing.width = 84; wing.height = 128;
-    const c = wing.getContext('2d');
-    const outline = new Path2D('M2 62 Q14 20 74 4 Q83 3 80 16 C76 34 79 46 60 56 Q72 63 61 72 Q58 85 50 87 Q43 86 49 113 Q39 109 35 93 Q28 103 21 94 Q13 96 8 81 Z');
-    const gold = c.createLinearGradient(-18+light*48,82,58+light*48,6);
-    const shades = ['#954510','#e9a741','#fffbe0','#efad37','#ad511a'];
-    shades.forEach((s,i)=>gold.addColorStop(i/4,s));
-    c.fillStyle=gold; c.fill(outline);
-    c.lineWidth=2.6; c.strokeStyle='#75400e'; c.stroke(outline);
-    c.clip(outline);
-    c.strokeStyle='#794006aa'; c.lineWidth=1.5;
-    c.stroke(new Path2D('M3 62Q26 40 76 8M2 62Q41 34 81 30M3 62Q44 49 73 48M2 62L62 56M4 62Q30 62 61 76M4 62Q31 70 45 94M4 62Q19 78 21 96M59 10Q68 30 49 56Q55 76 36 90'));
-    c.fillStyle='#fff4b0';
-    for (const [x,y] of [[71,16],[71,25],[69,34],[65,42],[58,49],[56,65],[51,75],[42,82],[28,88]]) {
-      c.beginPath(); c.arc(x,y,2.6,0,Math.PI*2); c.fill();
+  // Each pair shares a hinge at (0, 0). The forewing covers the root of the hindwing.
+  const butterflies = {
+    leaf: {
+      fore:'M0 0 C9 -25 35 -59 62 -59 C88 -60 92 -36 82 -23 Q83 -16 75 -12 Q74 -5 65 -5 Q52 6 0 4Z',
+      hind:'M0 -4 Q28 -18 59 -7 C79 0 75 24 64 29 Q64 38 53 38 Q49 48 38 44 Q29 52 21 44 Q5 45 0 5Z',
+      colours:['#94420d','#e39319','#ffe486','#f5af22','#9a4915'],
+      marks:[[77,-35],[74,-24],[67,-15],[59,25],[46,34],[30,37]],speed:1
+    },
+    swallow: {
+      fore:'M0 1 Q24 -45 88 -65 Q93 -64 86 -51 Q79 -40 78 -31 Q77 -20 66 -13 Q65 -4 51 -4 Q26 4 0 4Z',
+      hind:'M0 -6 Q31 -19 57 -8 Q71 -4 63 11 Q68 21 54 24 Q51 30 58 52 C64 71 55 69 49 55 L37 33 Q28 44 21 36 Q11 40 6 27Z',
+      colours:['#87410e','#f7b747','#fff4bc','#fbd37a','#ab4e18'],
+      marks:[[78,-52],[69,-38],[64,-26],[57,-16],[54,10],[43,21],[25,28]],speed:.86
+    },
+    glass: {
+      fore:'M0 0 C11 -31 49 -64 74 -61 Q91 -59 79 -38 C71 -23 62 -12 44 -8 Q24 1 0 4Z',
+      hind:'M0 -4 Q32 -14 50 -7 C70 3 50 36 31 44 C13 54 5 34 0 1Z',
+      colours:['#334963eb','#93b3cac7','#f3fdff87','#bad9f4ad','#587592e6'],
+      marks:[[72,-51],[66,-39],[45,14],[32,31]],speed:1.14
     }
-    const highlight=c.createLinearGradient(0,0,104,29);
-    const shine=.1+.78*light;
-    highlight.addColorStop(shine-.095,'#fff9cf00');
-    highlight.addColorStop(shine,'#fffdf0ba');
-    highlight.addColorStop(shine+.095,'#fff9cf00');
-    c.fillStyle=highlight;c.fillRect(0,0,84,128);
-    return wing;
+  };
+  function wingTile(kind,hind,light) {
+    const style=butterflies[kind], glass=kind==='glass', tail=kind==='swallow';
+    const tile=document.createElement('canvas');
+    tile.width=96;tile.height=88;
+    const c=tile.getContext('2d');
+    c.translate(2,hind?17:73);
+    const shape=new Path2D(hind?style.hind:style.fore);
+    const metal=c.createLinearGradient(-9+light*24,14,72+light*24,hind?42:-48);
+    style.colours.forEach((s,i)=>metal.addColorStop(i/4,s));
+    c.fillStyle=metal;c.fill(shape);
+    c.lineJoin='round';
+    c.strokeStyle=glass?'#233c56':'#653114'; c.lineWidth=3; c.stroke(shape);
+    c.clip(shape);
+    c.strokeStyle=glass?'#47677fcc':'#753c16bc'; c.lineWidth=glass?2.1:1.65;
+    c.stroke(new Path2D(hind?
+      'M1 2 Q24 0 69 9 M3 4 Q22 7 64 26 M3 3 Q27 14 51 47 M3 5 Q17 19 24 48 M3 5 Q5 17 10 41 M20 6 Q22 18 14 22':
+      'M2 1 Q36 -29 83 -53 M2 2 Q40 -18 82 -27 M1 2 Q36 -5 75 -12 M28 -19 Q43 -29 56 -60 M41 -26 Q51 -33 80 -42 M40 -25 Q46 -18 34 -10 L34 -4'));
+    if (tail || glass) {
+      c.fillStyle=glass?'#2e4e6cec':'#62321a';
+      c.fill(new Path2D(hind?'M12 41Q50 19 47 -8L78 -10V75H12Z':'M36 -4 Q66 -18 68 -64L95 -70V6H35Z'));
+      if(tail) {
+        c.fillStyle='#ad5618';
+        c.fill(new Path2D(hind?'M21 9L62 19L35 18Z M38 26L59 62L44 25Z':'M12 -36L36 -22L26 -49Z M38 -57L52 -34L49 -62Z'));
+      }
+    }
+    if (glass) {
+      // Broad tapered flashes stay legible even at the smaller wing sizes.
+      c.fillStyle='#f5fcff';
+      c.fill(new Path2D(hind?
+        'M7 4 Q38 4 55 15 Q36 15 7 4 M12 9 Q35 16 39 31 Q27 26 12 9':
+        'M9 -5 Q43 -42 74 -55 Q59 -34 9 -5 M16 -4 Q44 -22 69 -28 Q53 -15 16 -4'));
+    }
+    c.strokeStyle=glass?'#cdeaff':'#ffe796'; c.lineWidth=1.6; c.stroke(shape);
+    for(const [x,y] of style.marks) {
+      if(hind !== (y>0)) continue;
+      c.fillStyle=glass?'#effaff':'#fff5c3';c.beginPath();c.ellipse(x,y,tail?2.7:2,glass?5:3.4,.48,0,Math.PI*2);c.fill();
+    }
+    const streak=c.createLinearGradient(0,-30,96,3), shine=.12+.75*light;
+    streak.addColorStop(shine-.12,'#fff8d900');
+    streak.addColorStop(shine,glass?'#effbffdc':'#fff6c49e');
+    streak.addColorStop(shine+.12,'#fff8d900');
+    c.fillStyle=streak;c.fillRect(0,-72,94,144);
+    return tile;
+  }
+  // Reuse the same finishes on later visits. Make blurred tiles only as needed.
+  const finishes=new Map();
+  function wingArt(kind,hind,light,soft) {
+    const key=kind+Number(hind)+Math.round(light*10);
+    let tile=finishes.get(key);
+    if (!tile) {
+      tile=wingTile(kind,hind,Math.round(light*10)/10);
+      finishes.set(key,tile);
+    }
+    if(!soft) return tile;
+    if(!tile.mist) {
+      tile.mist=tile.cloneNode();
+      const c=tile.mist.getContext('2d');
+      c.filter='blur(2.8px)';c.drawImage(tile,0,0);
+    }
+    return tile.mist;
   }
 
   let stopFlight;
@@ -4625,19 +4680,11 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
     layer.width=w*dpr; layer.height=h*dpr;
     ctx.scale(dpr,dpr);
     post.append(layer);
-    const wings=Array.from({length:17},(_,i)=>goldWing(i/16));
-    // Bake soft wings once, keeping the main flock and the visitor in focus.
-    const mist=wings.map(wing=>{
-      const soft=wing.cloneNode();
-      const c=soft.getContext('2d');
-      c.filter='blur(2.8px)';
-      c.drawImage(wing,0,0);
-      return soft;
-    });
     const random=(a,b)=>a+(b-a)*Math.random();
     const cx=rect.left+rect.width*.5, cy=rect.top+rect.height*.55;
     const count=w<600 ? 11 : 19;
     const phase=random(0,Math.PI*2);
+    const kinds=Object.keys(butterflies);
     const swarm=Array.from({length:count},(_,i)=>{
       // Distribute the flock across the viewport but vary the arc on every opening.
       const a=phase+(i+random(-.43,.43))*2*Math.PI/count;
@@ -4645,24 +4692,32 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
       const spread=random(.04,.36);
       const x=cx+dx*rect.width*spread, y=cy+dy*rect.height*spread;
       const edge=Math.min((dx>0?w-x:x)/Math.abs(dx), (dy>0?h-y:y)/Math.abs(dy));
-      const reach=edge*random(.54,1.04);
-      return {x,y,dx,dy,reach,nextEdge:21,depth:i===1 ? 1 : i%4===0 ? -1 : 0,
-        delay:spread*310,life:random(1180,1720),size:random(.57,1.28)*Math.min(71,w*.14),
-        drift:Math.min(reach*.21,104)*random(.54,1),turns:random(6.5,11.5),
-        phase:random(0,Math.PI*2),rhythm:random(0,Math.PI*2),speed:random(.021,.034)};
+      const reach=edge*random(.64,.92);
+      const kind=kinds[i%kinds.length];
+      // Stagger exits by depth, keeping a clear example of each silhouette for the last pass.
+      const depth=i===1 ? 1 : i%4===0 ? -1 : 0;
+      const linger=i===3 || i===7 || i===5;
+      const life=linger ? random(4900,5500) : depth<0 ? random(2600,3350) : random(3350,4650);
+      return {x,y,dx,dy,reach,kind,nextEdge:24,depth,life,
+        delay:spread*500,size:(linger?1.19:random(.69,1.24))*Math.min(71,w*.14),
+        drift:Math.min(reach*.21,104)*random(.54,1),turns:random(9,14),
+        phase:random(0,Math.PI*2),rhythm:random(0,Math.PI*2),speed:random(.017,.026)*butterflies[kind].speed};
     });
+    const flockEnd=Math.max(...swarm.map(b=>b.delay+b.life));
     swarm.sort((a,b)=>a.depth-b.depth);
     function pose(b,p) {
       // Fan out from the seal, then follow a loose, meandering path.
       const wave=b.phase+p*b.turns, bob=b.rhythm+p*b.turns*1.83;
-      const travel=b.reach*p*(1.69-.69*p);
+      // A quick push out of the envelope, then a long glide with room to bank.
+      const launch=Math.exp(-10*p);
+      const travel=b.reach*(.32*(1-launch)+.68*p);
       const sway=b.drift*(Math.sin(wave)-Math.sin(b.phase)+.23*(Math.sin(bob)-Math.sin(b.rhythm)));
       const x=b.x+b.dx*travel-b.dy*sway, y=b.y+b.dy*travel+b.dx*sway;
       // Steer along the curve, easing into each bank as the wings open for a glide.
       const bend=b.drift*b.turns*(Math.cos(wave)+.23*1.83*Math.cos(bob));
-      const bank=Math.atan2(bend,b.reach*(1.69-1.38*p));
+      const bank=Math.atan2(bend,b.reach*(3.2*launch+.68));
       const heading=Math.atan2(b.dy,b.dx)+bank*.77;
-      const glide=(.5+.5*Math.cos(bob))**3;
+      const glide=(.5+.5*Math.cos(bob))**2;
       const beat=b.phase+b.speed*p*b.life+.68*Math.sin(wave);
       const scale=b.size/40*Math.min(1,p*b.life/120)*(1+.12*Math.sin(wave*.62));
       return {x,y,heading,bank,glide,beat,scale};
@@ -4670,60 +4725,84 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
     // Sample the curved flight at timed intervals so trail density is independent of frame rate.
     const dust=[];
     for (const b of swarm) {
-      for (let ms=random(80,125);ms<b.life*.94;ms+=random(15,34)) {
+      for (let ms=random(80,125);ms<b.life*.94;ms+=random(12,25)) {
         const p=ms/b.life;
         const {x,y,heading,scale,beat}=pose(b,p);
         const offset=random(-1,1)*scale*(6+3*Math.sin(beat));
-        const glint=Math.random()<.068;
         dust.push({x:x-Math.sin(heading)*offset,y:y+Math.cos(heading)*offset,
-          birth:b.delay+ms,life:random(390,660),drift:random(-13,13),fall:random(9,30),
-          radius:glint?random(3.1,5.2):random(.65,1.85),glint,
-          opacity:random(.62,1)*Math.min(1,(1-p)*4.2),shade:Math.random()});
+          silver:b.kind==='glass',birth:b.delay+ms,life:random(680,970),drift:random(-13,13),fall:random(9,30),
+          radius:random(.7,1.55),
+          opacity:random(.84,1)*Math.min(1,(1-p)*5),shade:Math.random()});
       }
     }
     let dustEnd=Math.max(...dust.map(d=>d.birth+d.life));
-    const star=new Path2D('M0 -1 Q.1 -.12 .8 0 Q.1 .12 0 1 Q-.1 .12 -.8 0 Q-.1 -.12 0 -1');
+    // Small rounded grains with an off-centre reflection, baked once per finish.
+    const night=document.documentElement.dataset.theme==='night';
+    function dustTile(silver,lit) {
+      const tile=document.createElement('canvas');
+      tile.width=tile.height=48;
+      const c=tile.getContext('2d');
+      c.translate(24,24);
+      const halo=c.createRadialGradient(0,0,0,0,0,24);
+      const tint=silver?'146,202,255':'255,173,16';
+      halo.addColorStop(0,'rgba('+tint+','+(lit ? .78:.38)+')');
+      halo.addColorStop(1,'rgba('+tint+',0)');
+      c.fillStyle=halo;c.fillRect(-24,-24,48,48);
+      const shape=new Path2D('M-11 -2 Q-10 -9 -3 -9 Q8 -10 11 -3 Q13 4 5 8 Q-4 11 -9 6 Q-12 3 -11 -2Z');
+      c.lineWidth=4;
+      c.strokeStyle=silver?(night?'#86b9da':'#365670'):(night?'#f39a14':'#95500c');
+      c.stroke(shape);
+      c.fillStyle=silver?(lit?'#eefaff':'#99c3e5'):(lit?'#ffeb90':'#ffb316');
+      c.fill(shape);
+      c.fillStyle=silver?'#fff':'#fffad1';
+      c.beginPath();c.ellipse(-3,-3,lit?6:3,lit?4:2,-.35,0,Math.PI*2);c.fill();
+      return tile;
+    }
+    const goldDust=[dustTile(false,false),dustTile(false,true)];
+    const silverDust=[dustTile(true,false),dustTile(true,true)];
+    function grain(x,y,r,silver,flash,angle) {
+      const art=(silver?silverDust:goldDust)[flash>.48?1:0];
+      const span=r*2;
+      ctx.save();
+      ctx.translate(x,y);ctx.rotate(angle);
+      ctx.drawImage(art,-span,-span,2*span,2*span);
+      ctx.restore();
+    }
     function drawDust(t) {
       if (t>dustEnd) return;
-      const night=document.documentElement.dataset.theme==='night';
       ctx.save();
       for (const d of dust) {
         const age=(t-d.birth)/d.life;
         if (age<0 || age>=1) continue;
         const x=d.x+d.drift*age, y=d.y+d.fall*age*age;
-        const fade=1-age;
-        ctx.globalAlpha=d.opacity*fade*fade*(1+age);
-        ctx.fillStyle=night ? (d.shade<.55?'#ffce60':'#fff1ab') : (d.shade<.55?'#b6710d':'#ecaf32');
-        if (d.glint) {
-          const size=d.radius*(.4+.7*Math.sin(Math.PI*Math.min(1,age*1.6)));
-          ctx.save();
-          ctx.translate(x,y);ctx.rotate(age*.9);ctx.scale(size,size);
-          ctx.fill(star);
-          ctx.restore();
-        } else {
-          ctx.beginPath();ctx.arc(x,y,d.radius*(1-.45*age),0,Math.PI*2);ctx.fill();
-        }
+        // Stagger the flash so each fleck catches the light at a different moment.
+        const flash=(.5+.5*Math.cos(d.shade*6.28+age*(8+5*d.shade)))**3;
+        const fade=1-ease((age-.22)/.78);
+        ctx.globalAlpha=d.opacity*fade*(.68+.32*flash);
+        const r=d.radius*(1+.14*flash)*(1-.15*age);
+        grain(x,y,r,d.silver,flash,d.shade*6.28+age*1.8);
       }
       ctx.restore();
     }
     const sparks=Array.from({length:count*3},()=>{
       const a=random(0,6.28), r=random(.1,.66);
       return {dx:Math.cos(a)*rect.width*r,dy:Math.sin(a)*rect.height*r,
-        radius:random(.7,2.8),life:random(200,540)};
+        radius:random(.7,1.65),life:random(200,540)};
     });
     const feelers=new Path2D('M0 -5 Q-1 -11 -5 -12 M0 -5 Q1 -11 5 -12');
     const bloom=ctx.createRadialGradient(cx,cy,0,cx,cy,rect.width*.52);
     bloom.addColorStop(0,'#fff7c5'); bloom.addColorStop(.31,'#ffcf5780'); bloom.addColorStop(1,'#feb63000');
     const clamp=v=>Math.max(0,Math.min(1,v));
     function ease(v) {v=clamp(v);return v*v*(3-2*v)}
-    function widthAt(p,side) {
-      const open=.65+.23*p.glide+(.35-.28*p.glide)*Math.sin(p.beat+side*p.bank*.36);
+    function widthAt(p,side,hind=false) {
+      const phase=p.beat+side*p.bank*.36-(hind ? .57:0);
+      const open=.65+.23*p.glide+(.35-.28*p.glide)*Math.sin(phase)*(hind ? .84:1);
       const spread=p.resting ? open+(p.open-open)*p.resting : open;
       return spread+side*p.bank*.13;
     }
     // Sweep a broken edge from the tips towards the body. Released grains
     // start in wing coordinates so they peel off even when the insect is banking.
-    function scatter(p,t,side,edge) {
+    function scatter(p,t,side,edge,silver) {
       dustEnd=Math.max(dustEnd,t+535);
       const span=widthAt(p,side);
       const sin=Math.sin(p.heading),cos=Math.cos(p.heading);
@@ -4731,8 +4810,8 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
         const across=side*span*edge*p.scale;
         const along=random(-9,5)*p.scale;
         dust.push({x:p.x-sin*across-cos*along,y:p.y+cos*across-sin*along,
-          birth:t,life:random(300,535),drift:random(-14,14)-side*sin*random(4,14),fall:random(6,26),
-          radius:random(.8,2),glint:false,opacity:random(.57,.94),shade:Math.random()});
+          silver,birth:t,life:random(300,535),drift:random(-14,14)-side*sin*random(4,14),fall:random(6,26),
+          radius:random(.62,1.42),opacity:random(.72,1),shade:Math.random()});
       }
     }
     function paint(b,p,t,fade,opacity,soft=0) {
@@ -4740,35 +4819,64 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
       ctx.translate(p.x,p.y);
       ctx.rotate(p.heading+Math.PI/2);
       ctx.scale(p.scale,p.scale);
-      const edge=21*(1-fade);
+      const silver=b.kind==='glass';
+      const edge=23*(1-fade);
       const shed=fade>0 && edge<b.nextEdge;
       if (shed) b.nextEdge=edge-2.6;
-      for (const side of [-1,1]) {
-        const span=widthAt(p,side);
-        if (shed) scatter(p,t,side,edge);
+      // The rear pair trails the front through each turn and flexes less at the tip.
+      for (const hind of [true,false]) for (const side of [-1,1]) {
+        const phase=p.beat+side*p.bank*.36-(hind ? .57:0);
+        const span=widthAt(p,side,hind);
+        if (!hind && shed) scatter(p,t,side,edge,silver);
+        const sweep=(hind ? .105:.062)*Math.cos(phase)*(1-p.glide)*(1-(p.resting||0));
         ctx.save();
-        ctx.scale(side*span,1);
+        ctx.scale(side,1);
+        ctx.rotate(sweep-(p.resting||0)*.21);
+        ctx.transform(span,-.12*(1-span),0,1,0,hind?1:-.8);
         if (fade>0) {
-          ctx.beginPath();ctx.moveTo(-1,-16);
-          for(let i=0;i<=16;i++) ctx.lineTo(edge+Math.sin(i*7.4+side*4)*1.5,i*2-16);
-          ctx.lineTo(-1,16);ctx.closePath();ctx.clip();
+          ctx.beginPath();ctx.moveTo(-1,-20);
+          for(let i=0;i<=20;i++) ctx.lineTo(edge+Math.sin(i*7.4+side*4)*1.5,i*2-20);
+          ctx.lineTo(-1,20);ctx.closePath();ctx.clip();
         }
-        const sheen=clamp((span-.25)*.99+.14*Math.sin(p.beat*.52+side));
-        const index=Math.round(sheen*(wings.length-1));
-        ctx.globalAlpha=opacity*(.76+.24*clamp(span));
-        const alpha=ctx.globalAlpha;
+        const sheen=clamp((span-.24)*.99+.15*Math.sin(phase*.52+side));
+        const alpha=opacity*(.8+.20*clamp(span));
+        const top=hind?-4.25:-18.25;
         ctx.globalAlpha=alpha*(1-soft);
-        if (soft<1) ctx.drawImage(wings[index],0,-15,20,30);
+        if (soft<1) ctx.drawImage(wingArt(b.kind,hind,sheen,false),-.5,top,24,22);
         if (soft) {
           ctx.globalAlpha=alpha*soft;
-          ctx.drawImage(mist[index],0,-15,20,30);
+          ctx.drawImage(wingArt(b.kind,hind,sheen,true),-.5,top,24,22);
+        }
+        if (b===visitor && !hind) {
+          ctx.globalAlpha=opacity;
+          ctx.fillStyle='#582f18';ctx.beginPath();ctx.ellipse(14,-8.1,2.9,2.6,-.46,0,Math.PI*2);ctx.fill();
+          ctx.fillStyle='#fff9df';ctx.beginPath();ctx.ellipse(14,-8.1,2.1,1.88,-.46,0,Math.PI*2);ctx.fill();
         }
         ctx.restore();
       }
       ctx.globalAlpha=opacity*(1-ease((fade-.63)/.37));
-      ctx.strokeStyle='#713b0d';ctx.lineWidth=.65;ctx.stroke(feelers);
-      ctx.fillStyle='#693609';ctx.beginPath();ctx.ellipse(0,1,1.15,7,0,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#fff2a5';ctx.fillRect(-.45,-5,.7,7);
+      if (b===visitor) {
+        ctx.save();
+        ctx.rotate(-p.heading-Math.PI/2);
+        ctx.scale(1,1/(1-.28*(p.resting||0)));
+        ctx.strokeStyle='#633b19';ctx.lineWidth=.8;ctx.lineCap='round';
+        for (const side of [-1,1]) {
+          const reach=side*5.4*p.legs, foot=side>0?p.step:0;
+          ctx.beginPath();ctx.moveTo(0,1);
+          ctx.lineTo(reach*.62,1+2.4*p.legs);
+          ctx.lineTo(reach-foot,1+5.4*p.legs-foot);
+          ctx.lineTo(reach+1.2-foot,1+5.4*p.legs-foot);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      ctx.save();
+      if (b===visitor) ctx.rotate(.06*Math.sin(t*.006));
+      ctx.strokeStyle=silver?'#324b66':'#693b19';ctx.lineWidth=.57;ctx.stroke(feelers);
+      ctx.restore();
+      ctx.fillStyle=silver?'#1b344f':'#492a16';ctx.beginPath();ctx.ellipse(0,1,1.12,6.6,0,0,Math.PI*2);ctx.fill();
+      ctx.beginPath();ctx.arc(0,-5.1,1.17,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle=silver?'#d7efff':'#ffd983';ctx.fillRect(-.48,-4,.63,7);
       ctx.restore();
     }
     function paintFlock(t) {
@@ -4779,70 +4887,79 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
         const near=b.depth===1 ? Math.sin(p*Math.PI)**3 : 0;
         const far=b.depth===-1;
         state.scale*=far ? .73:1+near*.55;
-        const fade=ease((p-.735)/.265);
+        const fade=ease((p-.82)/.18);
         const opacity=clamp((t-b.delay)/95)*(1-fade*.42)*(far ? .68:1-near*.32);
         paint(b,state,t,fade,opacity,far ? .85 : near);
       }
     }
-    const landing=2020, rest=3400, leaving=1060;
-    const visitor={nextEdge:21};
+    const landing=2460, rest=5000, leaving=1520;
+    const visitor={kind:'swallow',nextEdge:21};
     let depart, perch, lastGrain=0;
     function approach(event) {
       if (!perch || depart || event.pointerType==='touch') return;
       const t=performance.now()-start;
-      if (t>landing+160 && Math.hypot(event.clientX-perch.x,event.clientY-perch.y)<76)
+      if (t>landing+280 && Math.hypot(event.clientX-perch.x,event.clientY-perch.y)<76)
         depart={...perch,t};
     }
     function visit(t) {
       const r=trigger.getBoundingClientRect();
-      const size=w<600 ? 1.18 : 1.4;
-      const tx=r.right-10, ty=r.top-6*size;
+      const size=w<600 ? 1.14 : 1.27;
+      const tx=Math.min(w-23,r.right-7), ty=r.top-6.4*size;
       if (!depart && (!r.width || ty<10 || ty>h || tx<0 || tx>w)) return false;
-      const p=clamp((t-90)/(landing-90));
+      const p=clamp((t-90)/1560);
       const u=1-(1-p)**1.65;
-      const drift=Math.min(110,w*.15), lift=Math.min(132,ty*.46);
-      const settle=ease((p-.79)/.21);
-      const breath=(t-landing)/1000;
+      const drift=Math.min(115,w*.14), lift=Math.min(125,ty*.42);
+      const hover=ease((t-1340)/350);
+      const down=ease((t-2070)/390);
+      const settle=ease((t-2350)/320);
+      const breath=Math.max(0,t-landing)/1000;
+      const adjust=ease((t-landing-90)/210);
+      const step=Math.sin(Math.PI*adjust);
+      const beat=Math.min(t,landing)*.027+hover*.82*Math.sin((t-1600)*.009)+breath*1.3;
       const path={
-        x:cx+(tx-cx)*u+drift*Math.sin(2.3*Math.PI*p)*(1-p),
-        y:cy+(ty-cy)*u-lift*Math.sin(p*Math.PI)*(1+.19*Math.sin(12*p)),
-        heading:-1.13+(1-settle)*(-.94+1.05*Math.cos(5*p)),
+        x:cx+(tx-cx)*u+drift*Math.sin(2.3*Math.PI*p)*(1-p)+
+          hover*(1-down)*(9+6*Math.sin(t*.012))+2*(1-adjust)*hover,
+        y:cy+(ty-cy)*u-lift*Math.sin(p*Math.PI)*(1+.19*Math.sin(12*p))-
+          hover*(1-down)*(24+3*Math.sin(t*.018))+1.4*Math.sin(Math.PI*ease(breath/.14))-.65*step,
+        heading:-1.14+(1-hover)*(-1+1.05*Math.cos(5*p))+.14*Math.sin(t*.012)*hover*(1-down)-.05*step,
         scale:size*clamp(p*12)*(1+.18*Math.sin(Math.PI*p)),
-        bank:.56*Math.sin(p*10)*(1-settle)+.19*settle,glide:0,
-        beat:Math.min(t,landing)*.026
+        bank:.48*Math.sin(p*10)*(1-hover)+.14*hover,glide:0,beat,
+        resting:settle,legs:ease((t-2160)/240),step,
+        open:.29+.56*(.5-.5*Math.cos(3.65*breath))**1.4+.025*Math.sin(8*breath)
       };
-      if (p===1) {
-        perch={x:tx,y:ty};
-        if (!depart && t>=landing+rest) depart={...perch,t:landing+rest};
-      }
-      if (settle && !depart) {
-        const slow=.57-.23*Math.cos(3.35*breath)+.035*Math.sin(6*breath);
-        path.resting=settle;
-        path.open=slow;
-        path.beat+=breath*1.6;
-        ctx.save();
-        ctx.globalAlpha=.19*settle;ctx.fillStyle='#3e250a';
-        ctx.beginPath();ctx.ellipse(tx-2,ty+7*size,10*size,1.7,0,0,Math.PI*2);ctx.fill();
-        ctx.restore();
+      if (t>=landing && !depart) {
+        perch={x:path.x,y:path.y};
+        if (t>=landing+rest) depart={...perch,t:landing+rest};
       }
       let fade=0;
       if (depart) {
         const q=(t-depart.t)/leaving;
         if (q>=1) return false;
+        const raise=ease(q/.115);
+        const fly=clamp((q-.115)/.885);
         const dir=depart.x>w*.62?-1:1;
         const travel=Math.min(w*.21,170);
-        path.x=depart.x+dir*travel*(q+.12*Math.sin(8*q));
-        path.y=depart.y-Math.min(215,Math.max(70,depart.y*.77))*q*(1.6-.6*q)-12*Math.sin(11*q);
-        path.heading=-1.13+ease(q*4)*(dir*.85-.44+.36*Math.sin(q*10));
-        path.bank=.46*Math.sin(9*q)+.19;
-        path.beat=3.25+q*29;
-        path.scale*=1-.26*q;
-        fade=ease((q-.58)/.42);
+        path.x=depart.x+dir*travel*(fly+.12*Math.sin(8*fly));
+        path.y=depart.y-Math.min(215,Math.max(70,depart.y*.77))*fly*(1.6-.6*fly)-12*Math.sin(11*fly);
+        path.heading=-1.14+ease(fly*4)*(dir*.85-.44+.36*Math.sin(fly*10));
+        path.bank=.46*Math.sin(9*fly)+.14;
+        path.open+=(.95-path.open)*raise;
+        path.resting=1-ease(fly/.16);
+        path.legs=1-ease(fly/.12);
+        path.beat=1.57+fly*30;
+        path.scale*=1-.26*fly;
+        fade=ease((fly-.58)/.42);
       }
-      if (t-lastGrain>34 && (depart || (p>.08 && p<.86)) && !fade) {
-        lastGrain=t;dustEnd=Math.max(dustEnd,t+480);
-        dust.push({x:path.x+random(-6,6),y:path.y,birth:t,life:480,drift:random(-9,9),
-          fall:18,radius:random(.7,1.8),glint:false,opacity:.8,shade:Math.random()});
+      if (path.legs>0) {
+        ctx.save();
+        ctx.globalAlpha=.21*path.legs;ctx.fillStyle='#38210d';
+        ctx.beginPath();ctx.ellipse(path.x,ty+6.8*size,(5+5*path.open)*size,1.7,0,0,Math.PI*2);ctx.fill();
+        ctx.restore();
+      }
+      if (t-lastGrain>16 && ((depart && !path.legs) || (p>.08 && p<.86)) && !fade) {
+        lastGrain=t;dustEnd=Math.max(dustEnd,t+860);
+        dust.push({x:path.x+random(-6,6),y:path.y,birth:t,life:860,drift:random(-9,9),
+          fall:random(12,26),radius:random(.75,1.58),opacity:.96,shade:Math.random()});
       }
       paint(visitor,path,t,fade,1-.35*fade);
       return true;
@@ -4864,7 +4981,7 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
     const start=performance.now();
     function draw(now) {
       const t=Math.max(0,now-start);
-      if ((!visiting && t>=dustEnd && t>1900) || reduced.matches || document.hidden) return stop();
+      if ((!visiting && t>=dustEnd && t>=flockEnd) || reduced.matches || document.hidden) return stop();
       const rise=Math.min(1,t/185);
       if (!released) {
         if (rise<1) {
@@ -4890,11 +5007,10 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
         if (p>=1) continue;
         const r=1-(1-p)**3;
         ctx.globalAlpha=Math.min(1,t/34)*(1-p)*.95;
-        ctx.fillStyle='#ffd46a';
-        ctx.beginPath();ctx.arc(cx+s.dx*r,cy+s.dy*r,s.radius,0,Math.PI*2);ctx.fill();
+        grain(cx+s.dx*r,cy+s.dy*r,s.radius,false,1-p,s.dx+p);
       }
       drawDust(t);
-      if (t<1900) paintFlock(t);
+      if (t<flockEnd) paintFlock(t);
       if (visiting) visiting=visit(t);
       frame=requestAnimationFrame(draw);
     }
