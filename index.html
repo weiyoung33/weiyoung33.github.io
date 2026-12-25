@@ -1461,10 +1461,6 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
   .inline-links .magnet-field{margin:0}
   .inline-links .contact-button,.inline-links .work-summary-link{justify-content:space-between;width:100%}
 }
-@media(min-width:60em) and (max-width:67.5em){
-  .brief-work-grid .brief-role-head{min-height:9.625rem}
-  .brief-work-grid .brief-role-head h2{font-size:1.25rem}
-}
 @media(min-width:901px){
   #learning-lines .ll-inspector.is-dismissed{transform:none}
 }
@@ -1507,7 +1503,9 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
 .brief-header h1{margin:0}
 .brief-lead{margin:.875rem 0 .625rem;font-size:1rem;line-height:1.6}
 .brief-profile{font-size:.8125rem;line-height:1.6}
-.brief-work-grid{gap:var(--brief-gap);margin:0;align-items:start}
+#work-summary .brief-work-grid{display:flex;flex-direction:column;align-items:stretch;gap:var(--brief-gap);margin:0}
+#work-summary .brief-work-grid>.brief-role{display:flex;flex-direction:column;flex:none;grid-area:auto;width:100%;min-width:0}
+@supports not (inset:0){#work-summary .brief-work-grid>.brief-role+.brief-role{margin-top:var(--brief-gap)}}
 .brief-role{display:flex;flex-direction:column}
 .brief-role .brief-role-head{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;padding:1.25rem var(--brief-pad);align-content:center}
 .brief-role .brief-role-heading{display:grid;grid-template-columns:4.375rem minmax(0,1fr);gap:1rem;align-items:center}
@@ -1543,28 +1541,20 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
 .brief-detail-link,.example-toggle{font-size:.8125rem}
 .brief-role .brief-stack{font-size:.8125rem}
 @media(min-width:60em){
-  .brief-header,.brief-work-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--brief-gap)}
-  .brief-header{align-items:center}
+  .brief-header{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--brief-gap);align-items:center}
   .brief-back{grid-column:1/-1}
   .brief-lead{margin:0 0 .5rem}
-  .brief-work-grid{align-items:stretch}
-  .brief-role .brief-role-head{min-height:8.5rem}
-  .brief-role .brief-contribution .brief-index{letter-spacing:.035em}
-  .brief-contents{display:flex;flex:1;flex-direction:column;min-width:0}
-  @media(max-width:73em){.brief-role .brief-contribution h3{min-height:2.8em}}
-  @supports(grid-template-rows:subgrid){
-    .brief-intern .brief-contribution{grid-row:1/span 4;grid-template-rows:subgrid}
-    .brief-role .brief-contribution h3,.brief-role .brief-contribution .brief-index{min-height:0}
-  }
-
-  .brief-research-body{flex:1;align-content:space-between}
-  .brief-role .brief-role-footer{flex-direction:column}
-  .brief-work-grid:has(.example-toggle[aria-expanded=true]){align-items:start}
-  @supports(grid-template-rows:subgrid){
-    .brief-work-grid{grid-template-rows:auto auto;row-gap:0}
-    .brief-role{display:grid;grid-row:span 2;grid-template-rows:subgrid;align-items:stretch}
-    .brief-role .brief-role-head{min-height:0}
-  }
+  .brief-work-grid{grid-template-columns:minmax(0,1fr);align-items:start}
+  .brief-role .brief-role-head{grid-template-columns:minmax(0,1fr) auto;align-items:center;min-height:0}
+  .brief-role .brief-period{margin:0;justify-content:flex-end}
+  .brief-role .brief-featured{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:2rem}
+  .brief-contents{display:flex;flex-direction:column;min-width:0}
+  .brief-intern .brief-contribution{grid-row:1;grid-template-rows:auto auto 1fr auto}
+  .brief-role .brief-contribution h3,.brief-role .brief-contribution .brief-index{min-height:0}
+  .brief-research-body{grid-template-columns:repeat(3,minmax(0,1fr));align-content:start}
+  .brief-research-part+.brief-research-part{padding:0 0 0 1.25rem;border-top:0;border-left:1px solid var(--line)}
+  .brief-mentors{grid-column:1/-1}
+  .brief-role .brief-role-footer{flex-direction:row;align-items:center}
 }
 @media(min-width:851px){
   .brief-supporting .alert-steps{display:block}
