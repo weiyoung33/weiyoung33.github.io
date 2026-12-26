@@ -1218,6 +1218,16 @@ body:not([data-view=home]) .chapter-picker{display:none}
 }
 </style>
 <style id="signature-ink">
+@media screen and (prefers-reduced-motion:no-preference){
+  .footer-author.washing .sign-off{
+    -webkit-mask-image:var(--ink-front);
+    mask-image:var(--ink-front);
+    opacity:var(--ink-strength,1)
+  }
+  .footer-author.settled .sign-off{opacity:0}
+}
+.site-footer .shell .footer-author{pointer-events:none}
+.site-footer .shell .footer-author span{pointer-events:auto}
 .sign-off{display:block;width:min(206px,100%);height:auto;overflow:visible;color:#204842;pointer-events:none;margin:4px 0 9px}
 [data-theme=night] .sign-off{color:#c2e0d0}
 [data-theme=night] .sign-swish{stroke:#d5ae6a}
@@ -2584,7 +2594,7 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
         content.append(word);
       }
     });
-    passage.replaceChildren(content);
+    passage.textContent='';passage.append(content);
 
     const ctx = quoteCanvas.getContext('2d');
     if (ctx && words.length > 20) {
@@ -2931,10 +2941,10 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
     dot.style.top = `${y - 6}px`; fill.style.height = `${Math.max(0, y - first)}px`;
   }
   function fillEvidenceFields(target, entries) {
-    target.replaceChildren();
+    target.textContent='';
     entries.forEach(([key,value])=>{
       const row=document.createElement('div'),term=document.createElement('dt'),definition=document.createElement('dd');
-      term.textContent=key.replaceAll('_',' ');
+      term.textContent=key.replace(/_/g,' ');
       definition.textContent=typeof value==='object'?JSON.stringify(value,null,2):String(value);
       row.append(term,definition);target.append(row);
     });
@@ -4869,7 +4879,11 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
     if (!stroke) {
       const t = Math.min(1,elapsed/175);
       place(tip.x+18*t,tip.y-21*t,6*t,1-t);
-      if (t===1) return finish();
+      if (t===1) {
+        finish();
+        if(signature.closest('.footer-author'))signature.dispatchEvent(new Event('ink-dry'));
+        return;
+      }
     } else if (elapsed < stroke.lift) {
       // Carry the nib through the air without leaving a connecting line.
       const to = stroke.parts[0].path.getPointAtLength(0);
@@ -4896,7 +4910,7 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
     observer.disconnect();
     paths.forEach(path => path.setAttribute('visibility','hidden'));
     signature.classList.remove('waiting');
-    document.addEventListener('visibilitychange',finish);
+    if(!signature.closest('.footer-author'))document.addEventListener('visibilitychange',finish);
     frame = requestAnimationFrame(write);
   }
   const observer = new IntersectionObserver(([entry]) => {
@@ -4908,7 +4922,27 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
   else observer.observe(signature);
   return finish;
   }
-  sign(document.querySelector('.footer-author .sign-off'));
+  const autograph=document.querySelector('.footer-author .sign-off');
+  const staticInk=matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
+  let stopWriting,inView=false;
+  function syncWriting(){
+    if(staticInk.matches||!inView){
+      if(stopWriting){
+        stopWriting();
+        stopWriting=null;
+        autograph.dispatchEvent(new Event('ink-reset'));
+      }
+    }else if(!stopWriting)stopWriting=sign(autograph,true);
+  }
+  staticInk.addEventListener('change',syncWriting);
+  if(window.IntersectionObserver){
+    new IntersectionObserver(([entry])=>{
+      if(entry.intersectionRatio>=.75)inView=true;
+      else if(!entry.isIntersecting)inView=false;
+      syncWriting();
+    },{threshold:[0,.75]}).observe(autograph);
+  }
+  syncWriting();
 (() => {
   const trigger = document.getElementById('contact-button');
   const post = document.getElementById('post');
@@ -6859,7 +6893,169 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
     }
     for(const k of fish)aim(k,dt);
   }
+  // The last pen stroke seeds a travelling ripple. Sample the real lettering,
+  // including the SVG's rotation and each stroke's pressure, once per wash.
+  const author=footer.querySelector('.footer-author'),signature=author.querySelector('.sign-off');
+  const inkSpeed=81;
+  let tide=null;
+  function settleInk(done=false){
+    tide=null;
+    author.classList.remove('washing');
+    author.classList.toggle('settled',done);
+    author.style.removeProperty('--ink-front');
+    author.style.removeProperty('--ink-strength');
+  }
+  function wetInk(){
+    const placement=signature.getBoundingClientRect(),box=pond.getBoundingClientRect();
+    const rand=seed(6174), drops=[];
+    const unit=placement.width/206;
+    const cx=placement.left-box.left,cy=placement.top-box.top;
+    const last=signature.querySelector('.sign-swish path');
+    const local=last.getCTM();
+    const tip=last.getPointAtLength(last.getTotalLength()).matrixTransform(local);
+    for(const path of signature.querySelectorAll('.sign-ink path')){
+      const len=path.getTotalLength(), gold=path.parentNode.classList.contains('sign-swish');
+      const weight=Number(path.getAttribute('stroke-width'))*.57;
+      const n=Math.ceil(len*.85);
+      for(let i=0;i<n;i++){
+        const pt=path.getPointAtLength((i+.5)*len/n).matrixTransform(local);
+        const x=pt.x/unit,y=pt.y/unit;
+        const distance=hypot(x-tip.x/unit,(y-tip.y)/(.71*unit));
+        const px=x+204,py=y+156;
+        drops.push({i:Math.floor(py)*448+Math.floor(px),u:px%1,v:py%1,
+          start:(distance+rand()*10-14)/inkSpeed,duration:.52+weight*.18+rand()*.25,
+          gold,mass:weight*(gold?.92:.38)});
+      }
+    }
+    // Keep the two pigments separate until the last step, so gold can curl through teal.
+    const sheet=document.createElement('canvas'), w=sheet.width=448,h=sheet.height=248;
+    const c=sheet.getContext('2d'), field=()=>new Float32Array(w*h);
+    return {cx,cy,unit,ox:tip.x/unit,oy:tip.y/unit,drops,sheet,c,
+      dye:field(),gold:field(),nextDye:field(),nextGold:field(),image:c.createImageData(w,h)};
+  }
+  function driftInk(s,time,dt,draw){
+    const {dye,gold,nextDye,nextGold,drops,c,sheet,image,unit,cx,cy}=s;
+    const w=sheet.width,h=sheet.height,pixels=image.data;
+    const left=pool.vertical?16:34,up=pool.vertical?26:7;
+    // A short, staggered release lets the light strokes bleed before the heavy ones.
+    for(const p of drops){
+      const age=time-p.start;
+      if(age<0||age>p.duration)continue;
+      const amount=p.mass*dt/p.duration*(1-cos(tau*age/p.duration));
+      const f=p.gold?gold:dye;
+      f[p.i]+=amount*(1-p.u)*(1-p.v);
+      f[p.i+1]+=amount*p.u*(1-p.v);
+      f[p.i+w]+=amount*(1-p.u)*p.v;
+      f[p.i+w+1]+=amount*p.u*p.v;
+    }
+    // Paired eddies roll the leading edge of a plume back on itself.
+    const eddies=[];
+    for(const [x,y,r,power] of [[28,27,13,1.04],[73,51,10,.83],[120,23,14,1.23],[166,42,17,1.07]]){
+      const age=Math.max(0,time-(195-x)/inkSpeed);
+      const a=(pool.vertical?1.02:.22)+.51*sin(x*.05+age*.51);
+      const radius=r+age*1.7;
+      for(const side of [-1,1]){
+        eddies.push({x:204+x-left*age*.91-side*radius*sin(a),
+          y:156+y-up*age*.91+side*radius*cos(a),r2:radius*radius,
+          spin:-side*power*3.65/(1+.63*age)});
+      }
+    }
+    // Backtrace each point through the current. Bilinear sampling gently mixes the dye.
+    const fade=Math.exp(-dt*(.20+.129*time));
+    const finish=clamp((6.35-time)/1.35,0,1);
+    for(let y=4;y<h-4;y++){
+      const drift=-left+13*sin(y*.082+time*.86)+7*cos(y*.17-time*.61);
+      for(let x=4;x<w-4;x++){
+        const i=y*w+x;
+        let vx=drift,vy=-up+13*sin(.076*x+time*.92)+8*sin(.16*x-time*.6);
+        for(let j=0;j<eddies.length;j++){
+          const e=eddies[j],dx=x-e.x,dy=y-e.y;
+          const v=(dx*dx+dy*dy)/e.r2;
+          if(v>6)continue;
+          const force=e.spin*(1-v/6)**2/(1+v*.62);
+          vx-=dy*force;vy+=dx*force;
+        }
+        const sx=clamp(x-vx*dt,1,w-2),sy=clamp(y-vy*dt,1,h-2);
+        const ix=sx|0,iy=sy|0,k=iy*w+ix,u=sx-ix,v=sy-iy;
+        const a=(1-u)*(1-v),b=u*(1-v),o=(1-u)*v,q=u*v;
+        const d=nextDye[i]=fade*(dye[k]*a+dye[k+1]*b+dye[k+w]*o+dye[k+w+1]*q);
+        const g=nextGold[i]=fade*(gold[k]*a+gold[k+1]*b+gold[k+w]*o+gold[k+w+1]*q);
+        if(!draw)continue;
+        const value=d+g, offset=i*4;
+        if(value<.0001){pixels[offset+3]=0;continue}
+        const tint=g/value;
+        pixels[offset]=night?mix(154,255,tint):mix(12,173,tint);
+        pixels[offset+1]=night?mix(235,204,tint):mix(74,109,tint);
+        pixels[offset+2]=night?mix(213,123,tint):mix(77,39,tint);
+        const edge=clamp(Math.min(x-4,w-4-x,y-4,235-y)/22,0,1);
+        pixels[offset+3]=edge*finish*231*value/(.16+value);
+      }
+    }
+    s.nextDye=dye;s.nextGold=gold;s.dye=nextDye;s.gold=nextGold;
+    if(!draw)return;
+    c.putImageData(image,0,0);
+    ctx.save();ctx.translate(cx,cy);ctx.scale(unit,unit);
+    ctx.drawImage(sheet,-204,-156);
+    ctx.restore();
+  }
+  function washSignature(){
+    if(!tide)return;
+    const time=clock-tide.begin;
+    if(time<0)return;
+    if(time>6.35){settleInk(true);return}
+    const s=tide;
+    if(!s.drops){
+      if(!signature.clientWidth||!signature.getCTM())return;
+      Object.assign(s,wetInk());
+      author.classList.add('washing');
+      ripple(s.cx+s.ox*s.unit,s.cy+s.oy*s.unit,172*s.unit,3.24,.56);
+    }
+    const {ox,oy,unit}=s;
+    const radius=time*inkSpeed;
+    // The paper reserve behind the contact details would hide a normal pond ripple.
+    if(time<3.15){
+      const a=(1-time/3.15)**1.45;
+      ctx.save();ctx.translate(s.cx+ox*unit,s.cy+oy*unit);
+      ctx.scale(unit,.71*unit);
+      // Keep the lower arc off the printed contact line.
+      const light=ctx.createLinearGradient(0,26,0,58);
+      const edge=ctx.createLinearGradient(0,26,0,58);
+      light.addColorStop(0,night?'#e2fff7':'#fff');light.addColorStop(1,'#ffffff00');
+      edge.addColorStop(0,night?'#5bcabb':'#14746e');edge.addColorStop(1,'#14746e00');
+      for(let j=0;j<3;j++){
+        const r=radius-j*(7+time*3);
+        if(r<1)continue;
+        ctx.beginPath();ctx.arc(0,0,r,0,tau);
+        ctx.strokeStyle=edge;ctx.lineWidth=1.4;
+        ctx.globalAlpha=a*.29/(1+j*.45);ctx.stroke();
+        ctx.beginPath();ctx.arc(0,0,r+1.6,0,tau);
+        ctx.strokeStyle=light;ctx.lineWidth=1.65;
+        ctx.globalAlpha=a*(night?.56:.8)/(1+j*.5);ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // A full fade also clears the SVG when a browser ignores gradient masks.
+    author.style.setProperty('--ink-strength',String(1-clamp((time-1.85)/1.02,0,1)));
+    const limit=(radius+9)*unit;
+    author.style.setProperty('--ink-front',
+      'radial-gradient(ellipse '+limit+'px '+(.71*limit)+'px at '+(ox*unit)+'px '+(oy*unit)+'px, transparent '+(Math.max(0,radius-46)*unit)+'px, black 100%)');
+    const dt=time-s.prev;
+    if(dt>0){
+      const steps=Math.ceil(dt*28);
+      for(let j=1;j<=steps;j++)driftInk(s,s.prev+j*dt/steps,dt/steps,j===steps);
+      s.prev=time;
+    }
+  }
+  signature.addEventListener('ink-reset',()=>settleInk());
+  signature.addEventListener('ink-dry',()=>{
+    if(!still.matches&&!forced.matches)tide={begin:clock+.96,prev:0};
+  });
+
   function bounds(){
+    if(tide?.drops){
+      const pos=signature.getBoundingClientRect(),water=pond.getBoundingClientRect();
+      tide.cx=pos.left-water.left;tide.cy=pos.top-water.top;tide.unit=pos.width/206;
+    }
     const rect=pond.getBoundingClientRect();
     W=Math.round(rect.width);H=Math.round(rect.height);
     if(!W||!H)return;
@@ -6908,6 +7104,7 @@ html.post-open{overflow:hidden;scrollbar-gutter:stable}
     for(const g of foods)grain(g);
     ctx.save();ctx.globalCompositeOperation='destination-out';
     ctx.drawImage(clearings,0,0,W,H);ctx.restore();
+    washSignature();
   }
 
   function move(e){
